@@ -1,0 +1,170 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Add Product' if not product else 'Edit Product' }} - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ 'Add New Product' if not product else 'Edit Product' }}</h1>
+        <p class="page-subtitle">{{ 'Create a new product listing' if not product else 'Update product information' }}</p>
+    </div>
+    <a href="{{ url_for('admin_products') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Back to Products
+    </a>
+</div>
+
+<div class="form-card">
+    <form method="POST" id="productForm">
+        <div class="form-grid">
+            <!-- Left Column -->
+            <div class="form-column">
+                <div class="form-section">
+                    <h3>Basic Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="name">Product Name *</label>
+                        <input type="text" id="name" name="name" 
+                               value="{{ product.name if product else '' }}" 
+                               placeholder="e.g., Industrial Floor Scrubber X2000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="floor-scrubber" {{ 'selected' if product and product.category == 'floor-scrubber' else '' }}>
+                                Floor Scrubber
+                            </option>
+                            <option value="floor-sweeper" {{ 'selected' if product and product.category == 'floor-sweeper' else '' }}>
+                                Floor Sweeper
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="price">Price (USD) *</label>
+                        <input type="number" id="price" name="price" step="0.01" min="0"
+                               value="{{ product.price if product else '' }}" 
+                               placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" name="description" rows="5" required
+                                  placeholder="Describe your product in detail...">{{ product.description if product else '' }}</textarea>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="featured" {{ 'checked' if product and product.featured else '' }}>
+                            <span class="checkmark"></span>
+                            Mark as Featured Product
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="form-column">
+                <div class="form-section">
+                    <h3>Key Features</h3>
+                    <p class="form-hint">Add the main features of your product</p>
+                    
+                    <div id="features-container">
+                        {% if product and product.features %}
+                            {% for feature in product.features | from_json %}
+                            <div class="dynamic-field">
+                                <input type="text" name="features" value="{{ feature }}" placeholder="e.g., Cleaning width: 50cm">
+                                <button type="button" class="remove-btn" onclick="removeField(this)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addFeature()">
+                        <i class="fas fa-plus"></i> Add Feature
+                    </button>
+                </div>
+                
+                <div class="form-section">
+                    <h3>Specifications</h3>
+                    <p class="form-hint">Add technical specifications</p>
+                    
+                    <div id="specs-container">
+                        {% if product and product.specifications %}
+                            {% for key, value in (product.specifications | from_json).items() %}
+                            <div class="dynamic-field specs-field">
+                                <input type="text" name="spec_key" value="{{ key }}" placeholder="Specification name">
+                                <input type="text" name="spec_value" value="{{ value }}" placeholder="Value">
+                                <button type="button" class="remove-btn" onclick="removeField(this)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addSpec()">
+                        <i class="fas fa-plus"></i> Add Specification
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('admin_products') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {{ 'Add Product' if not product else 'Save Changes' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addFeature() {
+    const container = document.getElementById('features-container');
+    const div = document.createElement('div');
+    div.className = 'dynamic-field';
+    div.innerHTML = `
+        <input type="text" name="features" placeholder="e.g., Cleaning width: 50cm">
+        <button type="button" class="remove-btn" onclick="removeField(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+function addSpec() {
+    const container = document.getElementById('specs-container');
+    const div = document.createElement('div');
+    div.className = 'dynamic-field specs-field';
+    div.innerHTML = `
+        <input type="text" name="spec_key" placeholder="Specification name">
+        <input type="text" name="spec_value" placeholder="Value">
+        <button type="button" class="remove-btn" onclick="removeField(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+function removeField(btn) {
+    btn.parentElement.remove();
+}
+
+// Add initial fields if empty
+document.addEventListener('DOMContentLoaded', function() {
+    const featuresContainer = document.getElementById('features-container');
+    const specsContainer = document.getElementById('specs-container');
+    
+    if (featuresContainer.children.length === 0) {
+        addFeature();
+    }
+    if (specsContainer.children.length === 0) {
+        addSpec();
+    }
+});
+</script>
+{% endblock %}

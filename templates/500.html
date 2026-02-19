@@ -13,8 +13,12 @@
             <h2>Internal Server Error</h2>
             <p>Something went wrong on our end. Please try again later.</p>
             <div class="error-actions">
-                <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
-                <a href="{{ url_for('contact') }}" class="btn btn-secondary">Contact Support</a>
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home"></i> Go Home
+                </a>
+                <a href="{{ url_for('contact') }}" class="btn btn-outline btn-lg">
+                    <i class="fas fa-envelope"></i> Contact Support
+                </a>
             </div>
         </div>
     </div>

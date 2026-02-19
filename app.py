@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request, jsonify
-from models import db, Product, init_db
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash
+from models import db, Product, Admin, ContactMessage, init_db
+from functools import wraps
 import os
 import json
 
@@ -18,7 +19,8 @@ def from_json_filter(s):
     except:
         return []
 
-# Routes
+# ==================== Frontend Routes ====================
+
 @app.route('/')
 def index():
     """Home page"""
@@ -59,9 +61,231 @@ def contact():
 def contact_api():
     """Contact form submission API"""
     data = request.json
-    # In a real application, you would save this to database or send email
-    # For now, we just return success
-    return jsonify({'success': True, 'message': 'Thank you for your message! We will contact you soon.'})
+    try:
+        message = ContactMessage(
+            name=data.get('name'),
+            email=data.get('email'),
+            company=data.get('company'),
+            phone=data.get('phone'),
+            subject=data.get('subject'),
+            message=data.get('message')
+        )
+        db.session.add(message)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Thank you for your message! We will contact you soon.'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': 'Error saving message'}), 500
+
+# ==================== Admin Authentication ====================
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'admin_id' not in session:
+            return redirect(url_for('admin_login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    """Admin login page"""
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        admin = Admin.query.filter_by(username=username).first()
+        if admin and admin.check_password(password):
+            session['admin_id'] = admin.id
+            session['admin_username'] = admin.username
+            flash('Login successful!', 'success')
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash('Invalid username or password', 'error')
+    
+    return render_template('admin/login.html')
+
+@app.route('/admin/logout')
+def admin_logout():
+    """Admin logout"""
+    session.pop('admin_id', None)
+    session.pop('admin_username', None)
+    flash('You have been logged out', 'success')
+    return redirect(url_for('admin_login'))
+
+# ==================== Admin Dashboard ====================
+
+@app.route('/admin')
+@login_required
+def admin_dashboard():
+    """Admin dashboard"""
+    products_count = Product.query.count()
+    messages_count = ContactMessage.query.count()
+    new_messages = ContactMessage.query.filter_by(status='new').count()
+    featured_products = Product.query.filter_by(featured=True).count()
+    
+    recent_messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(5).all()
+    
+    return render_template('admin/dashboard.html',
+                         products_count=products_count,
+                         messages_count=messages_count,
+                         new_messages=new_messages,
+                         featured_products=featured_products,
+                         recent_messages=recent_messages)
+
+# ==================== Product Management ====================
+
+@app.route('/admin/products')
+@login_required
+def admin_products():
+    """Admin products list"""
+    category = request.args.get('category', 'all')
+    if category == 'all':
+        products = Product.query.order_by(Product.created_at.desc()).all()
+    else:
+        products = Product.query.filter_by(category=category).order_by(Product.created_at.desc()).all()
+    
+    return render_template('admin/products.html', products=products, current_category=category)
+
+@app.route('/admin/products/add', methods=['GET', 'POST'])
+@login_required
+def admin_product_add():
+    """Add new product"""
+    if request.method == 'POST':
+        import slugify
+        
+        name = request.form.get('name')
+        slug = slugify.slugify(name)
+        
+        # Handle features and specifications
+        features = request.form.getlist('features')
+        features_json = json.dumps([f for f in features if f.strip()])
+        
+        spec_keys = request.form.getlist('spec_key')
+        spec_values = request.form.getlist('spec_value')
+        specs = {k: v for k, v in zip(spec_keys, spec_values) if k.strip() and v.strip()}
+        specs_json = json.dumps(specs)
+        
+        product = Product(
+            name=name,
+            slug=slug,
+            category=request.form.get('category'),
+            description=request.form.get('description'),
+            features=features_json,
+            specifications=specs_json,
+            price=float(request.form.get('price', 0)),
+            featured=request.form.get('featured') == 'on'
+        )
+        
+        db.session.add(product)
+        db.session.commit()
+        flash('Product added successfully!', 'success')
+        return redirect(url_for('admin_products'))
+    
+    return render_template('admin/product_form.html', product=None)
+
+@app.route('/admin/products/edit/<int:product_id>', methods=['GET', 'POST'])
+@login_required
+def admin_product_edit(product_id):
+    """Edit product"""
+    product = Product.query.get_or_404(product_id)
+    
+    if request.method == 'POST':
+        import slugify
+        
+        product.name = request.form.get('name')
+        product.slug = slugify.slugify(product.name)
+        product.category = request.form.get('category')
+        product.description = request.form.get('description')
+        product.price = float(request.form.get('price', 0))
+        product.featured = request.form.get('featured') == 'on'
+        
+        # Handle features
+        features = request.form.getlist('features')
+        product.features = json.dumps([f for f in features if f.strip()])
+        
+        # Handle specifications
+        spec_keys = request.form.getlist('spec_key')
+        spec_values = request.form.getlist('spec_value')
+        specs = {k: v for k, v in zip(spec_keys, spec_values) if k.strip() and v.strip()}
+        product.specifications = json.dumps(specs)
+        
+        db.session.commit()
+        flash('Product updated successfully!', 'success')
+        return redirect(url_for('admin_products'))
+    
+    return render_template('admin/product_form.html', product=product)
+
+@app.route('/admin/products/delete/<int:product_id>', methods=['POST'])
+@login_required
+def admin_product_delete(product_id):
+    """Delete product"""
+    product = Product.query.get_or_404(product_id)
+    db.session.delete(product)
+    db.session.commit()
+    flash('Product deleted successfully!', 'success')
+    return redirect(url_for('admin_products'))
+
+@app.route('/admin/products/toggle-featured/<int:product_id>', methods=['POST'])
+@login_required
+def admin_product_toggle_featured(product_id):
+    """Toggle product featured status"""
+    product = Product.query.get_or_404(product_id)
+    product.featured = not product.featured
+    db.session.commit()
+    return jsonify({'success': True, 'featured': product.featured})
+
+# ==================== Message Management ====================
+
+@app.route('/admin/messages')
+@login_required
+def admin_messages():
+    """Admin messages list"""
+    status = request.args.get('status', 'all')
+    if status == 'all':
+        messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).all()
+    else:
+        messages = ContactMessage.query.filter_by(status=status).order_by(ContactMessage.created_at.desc()).all()
+    
+    return render_template('admin/messages.html', messages=messages, current_status=status)
+
+@app.route('/admin/messages/view/<int:message_id>')
+@login_required
+def admin_message_view(message_id):
+    """View message details"""
+    message = ContactMessage.query.get_or_404(message_id)
+    
+    # Mark as read
+    if message.status == 'new':
+        message.status = 'read'
+        db.session.commit()
+    
+    return render_template('admin/message_view.html', message=message)
+
+@app.route('/admin/messages/update-status/<int:message_id>', methods=['POST'])
+@login_required
+def admin_message_update_status(message_id):
+    """Update message status"""
+    message = ContactMessage.query.get_or_404(message_id)
+    new_status = request.json.get('status')
+    
+    if new_status in ['new', 'read', 'replied', 'archived']:
+        message.status = new_status
+        db.session.commit()
+        return jsonify({'success': True})
+    
+    return jsonify({'success': False}), 400
+
+@app.route('/admin/messages/delete/<int:message_id>', methods=['POST'])
+@login_required
+def admin_message_delete(message_id):
+    """Delete message"""
+    message = ContactMessage.query.get_or_404(message_id)
+    db.session.delete(message)
+    db.session.commit()
+    flash('Message deleted successfully!', 'success')
+    return redirect(url_for('admin_messages'))
+
+# ==================== Error Handlers ====================
 
 @app.errorhandler(404)
 def not_found(e):
@@ -70,6 +294,8 @@ def not_found(e):
 @app.errorhandler(500)
 def server_error(e):
     return render_template('500.html'), 500
+
+# ==================== Initialize App ====================
 
 if __name__ == '__main__':
     with app.app_context():

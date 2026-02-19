@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Products - Industrial Cleaning Equipment | CleanPro{% endblock %}
+{% block title %}Products - Industrial Floor Scrubbers & Sweepers | CleanPro{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
 <section class="page-header">
     <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Products</span>
+        </nav>
         <h1>Our Products</h1>
         <p>Explore our complete range of industrial floor cleaning equipment</p>
     </div>
@@ -18,44 +23,54 @@
         <div class="filter-bar">
             <div class="filter-buttons">
                 <a href="{{ url_for('products', category='all') }}" 
-                   class="filter-btn {{ 'active' if current_category == 'all' else '' }}">All Products</a>
+                   class="filter-btn {{ 'active' if current_category == 'all' else '' }}">
+                   <i class="fas fa-th-large"></i> All Products
+                </a>
                 <a href="{{ url_for('products', category='floor-scrubber') }}" 
-                   class="filter-btn {{ 'active' if current_category == 'floor-scrubber' else '' }}">Floor Scrubbers</a>
+                   class="filter-btn {{ 'active' if current_category == 'floor-scrubber' else '' }}">
+                   <i class="fas fa-brush"></i> Floor Scrubbers
+                </a>
                 <a href="{{ url_for('products', category='floor-sweeper') }}" 
-                   class="filter-btn {{ 'active' if current_category == 'floor-sweeper' else '' }}">Floor Sweepers</a>
-            </div>
-            <div class="products-count">
-                <span>{{ products|length }} products found</span>
+                   class="filter-btn {{ 'active' if current_category == 'floor-sweeper' else '' }}">
+                   <i class="fas fa-wind"></i> Floor Sweepers
+                </a>
             </div>
         </div>
 
         <!-- Products Grid -->
+        {% if products %}
         <div class="products-grid">
             {% for product in products %}
             <div class="product-card">
                 <div class="product-image">
+                    {% if product.featured %}
+                    <span class="product-badge">Featured</span>
+                    {% endif %}
                     <i class="fas fa-cogs"></i>
                 </div>
                 <div class="product-info">
-                    <span class="product-category">
+                    <span class="product-category-tag">
                         {{ 'Floor Scrubber' if product.category == 'floor-scrubber' else 'Floor Sweeper' }}
                     </span>
                     <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
-                    <p class="product-description">{{ product.description[:120] }}...</p>
+                    <p class="product-description">{{ product.description[:100] }}...</p>
                     <div class="product-footer">
-                        <span class="product-price">${{ "{:,.2f}".format(product.price) }}</span>
-                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                        <span class="product-price">${{ "{:,.0f}".format(product.price) }} <span>USD</span></span>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-outline">Details</a>
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
-
-        {% if products|length == 0 %}
-        <div class="no-products">
-            <i class="fas fa-box-open"></i>
-            <h3>No products found</h3>
-            <p>Please try selecting a different category</p>
+        {% else %}
+        <div class="error-page" style="min-height: 400px; padding: 40px 0;">
+            <div class="error-content">
+                <div class="error-icon" style="background: rgba(14, 165, 233, 0.1);">
+                    <i class="fas fa-box-open" style="color: var(--primary);"></i>
+                </div>
+                <h2>No Products Found</h2>
+                <p>Please try selecting a different category.</p>
+            </div>
         </div>
         {% endif %}
     </div>
@@ -65,9 +80,11 @@
 <section class="cta-section">
     <div class="container">
         <div class="cta-content">
-            <h2>Need Help Choosing the Right Equipment?</h2>
-            <p>Our team of experts can help you find the perfect solution for your cleaning needs</p>
-            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Get Expert Advice</a>
+            <h2>Need Help Choosing?</h2>
+            <p>Our experts can help you find the perfect equipment for your needs.</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-lg">
+                <i class="fas fa-comments"></i> Get Expert Advice
+            </a>
         </div>
     </div>
 </section>

@@ -1,0 +1,141 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Message from {{ message.name }} - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Message Details</h1>
+        <p class="page-subtitle">View and manage this inquiry</p>
+    </div>
+    <a href="{{ url_for('admin_messages') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Back to Messages
+    </a>
+</div>
+
+<div class="message-detail-grid">
+    <!-- Message Content -->
+    <div class="card message-detail-card">
+        <div class="card-header">
+            <div>
+                <h3>{{ message.subject|title }}</h3>
+                <span class="status-badge status-{{ message.status }}">
+                    {{ message.status|title }}
+                </span>
+            </div>
+            <span class="message-date">{{ message.created_at.strftime('%B %d, %Y at %H:%M') }}</span>
+        </div>
+        <div class="card-body">
+            <div class="message-text">
+                {{ message.message }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Info -->
+    <div class="card contact-info-card">
+        <div class="card-header">
+            <h3>Contact Information</h3>
+        </div>
+        <div class="card-body">
+            <div class="contact-info-item">
+                <div class="info-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="info-content">
+                    <label>Name</label>
+                    <p>{{ message.name }}</p>
+                </div>
+            </div>
+            
+            <div class="contact-info-item">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="info-content">
+                    <label>Email</label>
+                    <p><a href="mailto:{{ message.email }}">{{ message.email }}</a></p>
+                </div>
+            </div>
+            
+            {% if message.company %}
+            <div class="contact-info-item">
+                <div class="info-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="info-content">
+                    <label>Company</label>
+                    <p>{{ message.company }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if message.phone %}
+            <div class="contact-info-item">
+                <div class="info-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="info-content">
+                    <label>Phone</label>
+                    <p><a href="tel:{{ message.phone }}">{{ message.phone }}</a></p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card-footer">
+            <a href="mailto:{{ message.email }}?subject=Re: {{ message.subject|title }}" 
+               class="btn btn-primary btn-block">
+                <i class="fas fa-reply"></i> Reply via Email
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Status Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3>Update Status</h3>
+    </div>
+    <div class="card-body">
+        <div class="status-actions">
+            <button class="status-btn {{ 'active' if message.status == 'new' else '' }}" 
+                    onclick="updateStatus('new')">
+                <i class="fas fa-circle"></i> New
+            </button>
+            <button class="status-btn {{ 'active' if message.status == 'read' else '' }}" 
+                    onclick="updateStatus('read')">
+                <i class="fas fa-envelope-open"></i> Read
+            </button>
+            <button class="status-btn {{ 'active' if message.status == 'replied' else '' }}" 
+                    onclick="updateStatus('replied')">
+                <i class="fas fa-reply"></i> Replied
+            </button>
+            <button class="status-btn {{ 'active' if message.status == 'archived' else '' }}" 
+                    onclick="updateStatus('archived')">
+                <i class="fas fa-archive"></i> Archived
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateStatus(status) {
+    fetch(`/admin/messages/update-status/{{ message.id }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: status })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

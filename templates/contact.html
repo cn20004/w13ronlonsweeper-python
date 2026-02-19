@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Contact Us - CleanPro Industrial Cleaning{% endblock %}
+{% block title %}Contact Us - Get a Quote | CleanPro{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
 <section class="page-header">
     <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Contact</span>
+        </nav>
         <h1>Contact Us</h1>
         <p>Get in touch with our team for inquiries, quotes, or support</p>
     </div>
@@ -14,26 +19,27 @@
 <!-- Contact Section -->
 <section class="contact-section">
     <div class="container">
-        <div class="contact-layout">
+        <div class="contact-grid">
             <!-- Contact Form -->
             <div class="contact-form-wrapper">
                 <h2>Send Us a Message</h2>
-                <form id="contactForm" class="contact-form">
+                <p>Fill out the form below and we'll get back to you within 24 hours.</p>
+                <form id="contactForm">
                     <div class="form-group">
                         <label for="name">Full Name *</label>
-                        <input type="text" id="name" name="name" required>
+                        <input type="text" id="name" name="name" placeholder="John Doe" required>
                     </div>
                     <div class="form-group">
                         <label for="email">Email Address *</label>
-                        <input type="email" id="email" name="email" required>
+                        <input type="email" id="email" name="email" placeholder="john@company.com" required>
                     </div>
                     <div class="form-group">
                         <label for="company">Company Name</label>
-                        <input type="text" id="company" name="company">
+                        <input type="text" id="company" name="company" placeholder="Your Company">
                     </div>
                     <div class="form-group">
                         <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone">
+                        <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000">
                     </div>
                     <div class="form-group">
                         <label for="subject">Subject *</label>
@@ -48,61 +54,53 @@
                     </div>
                     <div class="form-group">
                         <label for="message">Message *</label>
-                        <textarea id="message" name="message" rows="6" required></textarea>
+                        <textarea id="message" name="message" placeholder="Tell us about your needs..." rows="5" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-large">Send Message</button>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
                 </form>
             </div>
 
             <!-- Contact Info -->
-            <div class="contact-info-wrapper">
-                <h2>Contact Information</h2>
-                <div class="contact-details">
+            <div class="contact-info-section">
+                <h2>Get in Touch</h2>
+                <div class="contact-items">
                     <div class="contact-item">
-                        <div class="contact-icon">
+                        <div class="contact-item-icon">
                             <i class="fas fa-map-marker-alt"></i>
                         </div>
-                        <div class="contact-text">
-                            <h3>Address</h3>
+                        <div class="contact-item-content">
+                            <h4>Address</h4>
                             <p>123 Industrial Avenue<br>Business City, BC 12345<br>United States</p>
                         </div>
                     </div>
                     <div class="contact-item">
-                        <div class="contact-icon">
+                        <div class="contact-item-icon">
                             <i class="fas fa-phone"></i>
                         </div>
-                        <div class="contact-text">
-                            <h3>Phone</h3>
+                        <div class="contact-item-content">
+                            <h4>Phone</h4>
                             <p>+1 (555) 123-4567<br>+1 (555) 765-4321</p>
                         </div>
                     </div>
                     <div class="contact-item">
-                        <div class="contact-icon">
+                        <div class="contact-item-icon">
                             <i class="fas fa-envelope"></i>
                         </div>
-                        <div class="contact-text">
-                            <h3>Email</h3>
-                            <p>info@industrialcleaning.com<br>sales@industrialcleaning.com<br>support@industrialcleaning.com</p>
+                        <div class="contact-item-content">
+                            <h4>Email</h4>
+                            <p>info@cleanpro.com<br>sales@cleanpro.com</p>
                         </div>
                     </div>
                     <div class="contact-item">
-                        <div class="contact-icon">
+                        <div class="contact-item-icon">
                             <i class="fas fa-clock"></i>
                         </div>
-                        <div class="contact-text">
-                            <h3>Business Hours</h3>
-                            <p>Monday - Friday: 8:00 AM - 6:00 PM<br>Saturday: 9:00 AM - 2:00 PM<br>Sunday: Closed</p>
+                        <div class="contact-item-content">
+                            <h4>Business Hours</h4>
+                            <p>Mon - Fri: 8:00 AM - 6:00 PM<br>Sat: 9:00 AM - 2:00 PM</p>
                         </div>
-                    </div>
-                </div>
-
-                <div class="contact-social">
-                    <h3>Follow Us</h3>
-                    <div class="social-links-large">
-                        <a href="#"><i class="fab fa-facebook fa-2x"></i></a>
-                        <a href="#"><i class="fab fa-linkedin fa-2x"></i></a>
-                        <a href="#"><i class="fab fa-twitter fa-2x"></i></a>
-                        <a href="#"><i class="fab fa-youtube fa-2x"></i></a>
                     </div>
                 </div>
             </div>
@@ -115,12 +113,16 @@
     <div class="container">
         <div class="cta-content">
             <h2>Need Immediate Assistance?</h2>
-            <p>Our team is standing by to help you with your cleaning equipment needs</p>
-            <a href="tel:+15551234567" class="btn btn-primary btn-large"><i class="fas fa-phone"></i> Call Us Now</a>
+            <p>Our team is standing by to help you with your cleaning equipment needs.</p>
+            <a href="tel:+15551234567" class="btn btn-lg">
+                <i class="fas fa-phone"></i> Call Us Now
+            </a>
         </div>
     </div>
 </section>
+{% endblock %}
 
+{% block extra_js %}
 <script>
 document.getElementById('contactForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -130,6 +132,11 @@ document.getElementById('contactForm').addEventListener('submit', async function
     formData.forEach((value, key) => {
         data[key] = value;
     });
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+    submitBtn.disabled = true;
     
     try {
         const response = await fetch('/api/contact', {
@@ -143,13 +150,27 @@ document.getElementById('contactForm').addEventListener('submit', async function
         const result = await response.json();
         
         if (result.success) {
-            alert(result.message);
+            submitBtn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+            submitBtn.style.background = 'var(--success)';
             this.reset();
+            
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.style.background = '';
+                submitBtn.disabled = false;
+            }, 3000);
         } else {
-            alert('There was an error sending your message. Please try again.');
+            throw new Error('Failed to send message');
         }
     } catch (error) {
-        alert('There was an error sending your message. Please try again.');
+        submitBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error!';
+        submitBtn.style.background = 'var(--danger)';
+        
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.style.background = '';
+            submitBtn.disabled = false;
+        }, 3000);
     }
 });
 </script>

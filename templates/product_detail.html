@@ -11,51 +11,53 @@
             <span>/</span>
             <a href="{{ url_for('products') }}">Products</a>
             <span>/</span>
-            <span>{{ product.name }}</span>
+            <span>{{ product.name[:30] }}...</span>
         </nav>
         <h1>{{ product.name }}</h1>
     </div>
 </section>
 
-<!-- Product Detail Section -->
+<!-- Product Detail -->
 <section class="product-detail">
     <div class="container">
-        <div class="product-detail-layout">
-            <!-- Product Image -->
+        <div class="product-detail-grid">
+            <!-- Product Gallery -->
             <div class="product-gallery">
                 <div class="main-image">
-                    <i class="fas fa-cogs fa-5x"></i>
+                    <i class="fas fa-cogs"></i>
                 </div>
             </div>
 
             <!-- Product Info -->
-            <div class="product-info-section">
-                <span class="product-category">
-                    {{ 'Floor Scrubber' if product.category == 'floor-scrubber' else 'Floor Sweeper' }}
-                </span>
+            <div class="product-info-detail">
+                <div class="product-meta">
+                    <span class="product-detail-category">
+                        {{ 'Floor Scrubber' if product.category == 'floor-scrubber' else 'Floor Sweeper' }}
+                    </span>
+                </div>
                 <h1>{{ product.name }}</h1>
-                <div class="product-price">${{ "{:,.2f}".format(product.price) }}</div>
-                
-                <div class="product-description">
+                <div class="product-detail-price">${{ "{:,.2f}".format(product.price) }}</div>
+
+                <div class="product-description-detail">
                     <h3>Description</h3>
                     <p>{{ product.description }}</p>
                 </div>
 
                 {% if product.features %}
-                <div class="product-features">
+                <div class="product-features-detail">
                     <h3>Key Features</h3>
-                    <ul class="features-list">
+                    <ul class="features-list-detail">
                         {% set features = product.features | from_json %}
                         {% for feature in features %}
-                        <li><i class="fas fa-check-circle"></i> {{ feature }}</li>
+                        <li><i class="fas fa-check"></i> {{ feature }}</li>
                         {% endfor %}
                     </ul>
                 </div>
                 {% endif %}
 
                 {% if product.specifications %}
-                <div class="product-specifications">
-                    <h3>Specifications</h3>
+                <div class="specifications-detail">
+                    <h3>Technical Specifications</h3>
                     <table class="specs-table">
                         {% set specs = product.specifications | from_json %}
                         {% for key, value in specs.items() %}
@@ -68,9 +70,13 @@
                 </div>
                 {% endif %}
 
-                <div class="product-actions">
-                    <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Request Quote</a>
-                    <a href="{{ url_for('contact') }}" class="btn btn-secondary btn-large">Contact Us</a>
+                <div class="product-actions-detail">
+                    <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-file-alt"></i> Request Quote
+                    </a>
+                    <a href="{{ url_for('contact') }}" class="btn btn-outline btn-lg">
+                        <i class="fas fa-envelope"></i> Contact Us
+                    </a>
                 </div>
             </div>
         </div>
@@ -79,24 +85,30 @@
 
 <!-- Related Products -->
 {% if related_products %}
-<section class="related-products">
+<section class="products-section" style="background: var(--gray-50);">
     <div class="container">
-        <h2 class="section-title">Related Products</h2>
+        <div class="section-header">
+            <span class="section-label"><i class="fas fa-th-large"></i> Related</span>
+            <h2 class="section-title">Similar Products</h2>
+        </div>
         <div class="products-grid">
             {% for related in related_products %}
             <div class="product-card">
                 <div class="product-image">
+                    {% if related.featured %}
+                    <span class="product-badge">Featured</span>
+                    {% endif %}
                     <i class="fas fa-cogs"></i>
                 </div>
                 <div class="product-info">
-                    <span class="product-category">
-                        {{ 'Floor Scrubber' if related.category == 'floor-scrubber' else 'Floor Sweeper' }}
+                    <span class="product-category-tag">
+                        {{ 'Scrubber' if related.category == 'floor-scrubber' else 'Sweeper' }}
                     </span>
                     <h3><a href="{{ url_for('product_detail', product_id=related.id) }}">{{ related.name }}</a></h3>
-                    <p class="product-description">{{ related.description[:100] }}...</p>
+                    <p class="product-description">{{ related.description[:80] }}...</p>
                     <div class="product-footer">
-                        <span class="product-price">${{ "{:,.2f}".format(related.price) }}</span>
-                        <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                        <span class="product-price">${{ "{:,.0f}".format(related.price) }}</span>
+                        <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn btn-sm btn-outline">Details</a>
                     </div>
                 </div>
             </div>

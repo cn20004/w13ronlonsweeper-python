@@ -1,83 +1,107 @@
 {% extends "base.html" %}
 
-{% block title %}Home - Industrial Cleaning Solutions | CleanPro{% endblock %}
+{% block title %}CleanPro - Industrial Floor Cleaning Equipment | Professional Scrubbers & Sweepers{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
 <section class="hero">
-    <div class="hero-content">
-        <h1>Professional Industrial Cleaning Solutions</h1>
-        <p>High-performance floor scrubbers and sweepers designed for maximum productivity and exceptional cleaning results</p>
-        <div class="hero-buttons">
-            <a href="{{ url_for('products') }}" class="btn btn-primary">View Products</a>
-            <a href="{{ url_for('contact') }}" class="btn btn-secondary">Get Quote</a>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-star"></i>
+                Industry Leader Since 2010
+            </div>
+            <h1>Professional <span>Industrial Cleaning</span> Solutions</h1>
+            <p>High-performance floor scrubbers and sweepers engineered for maximum productivity. Trusted by warehouses, factories, and commercial facilities worldwide.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-th-large"></i> Explore Products
+                </a>
+                <a href="{{ url_for('contact') }}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-file-alt"></i> Get a Quote
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-label">Countries Served</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Happy Clients</div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="hero-image">
-        <i class="fas fa-truck-loading"></i>
+        <div class="hero-image-inner">
+            <div class="hero-image-placeholder">
+                <i class="fas fa-industry"></i>
+            </div>
+        </div>
     </div>
 </section>
 
 <!-- Features Section -->
 <section class="features">
     <div class="container">
-        <h2 class="section-title">Why Choose CleanPro?</h2>
+        <div class="section-header">
+            <span class="section-label"><i class="fas fa-star"></i> Why Choose Us</span>
+            <h2 class="section-title">Built for Performance</h2>
+            <p class="section-subtitle">We combine cutting-edge technology with robust construction to deliver equipment that stands the test of time.</p>
+        </div>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-award"></i>
-                </div>
-                <h3>Quality Assurance</h3>
-                <p>ISO 9001 certified manufacturing with rigorous quality control standards</p>
+                <div class="feature-icon"><i class="fas fa-award"></i></div>
+                <h3>ISO Certified</h3>
+                <p>All products manufactured under strict ISO 9001 quality control standards.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-tools"></i>
-                </div>
-                <h3>Durable Construction</h3>
-                <p>Heavy-duty components designed for long-lasting industrial use</p>
+                <div class="feature-icon"><i class="fas fa-cogs"></i></div>
+                <h3>Durable Design</h3>
+                <p>Heavy-duty components built for continuous operation in demanding environments.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-headset"></i>
-                </div>
+                <div class="feature-icon"><i class="fas fa-headset"></i></div>
                 <h3>Expert Support</h3>
-                <p>24/7 technical support and comprehensive after-sales service</p>
+                <p>Dedicated technical team available around the clock for assistance.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-shipping-fast"></i>
-                </div>
+                <div class="feature-icon"><i class="fas fa-globe"></i></div>
                 <h3>Global Shipping</h3>
-                <p>Fast and reliable worldwide delivery to over 100 countries</p>
+                <p>Fast and reliable delivery to over 50 countries worldwide.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Product Categories -->
+<!-- Categories Section -->
 <section class="categories">
     <div class="container">
-        <h2 class="section-title">Our Product Categories</h2>
+        <div class="section-header">
+            <span class="section-label"><i class="fas fa-th-large"></i> Product Range</span>
+            <h2 class="section-title">Our Product Categories</h2>
+            <p class="section-subtitle">Choose from our comprehensive range of industrial cleaning equipment designed for every application.</p>
+        </div>
         <div class="categories-grid">
             <a href="{{ url_for('products', category='floor-scrubber') }}" class="category-card">
-                <div class="category-image">
-                    <i class="fas fa-brush"></i>
-                </div>
-                <div class="category-info">
+                <i class="fas fa-brush category-icon"></i>
+                <div class="category-content">
                     <h3>Floor Scrubbers</h3>
-                    <p>Professional floor scrubbing machines for deep cleaning and polishing</p>
-                    <span class="category-link">Explore Products <i class="fas fa-arrow-right"></i></span>
+                    <p>Professional floor scrubbing machines for deep cleaning, scrubbing, and polishing all types of hard floors.</p>
+                    <span class="category-link">View Products <i class="fas fa-arrow-right"></i></span>
                 </div>
             </a>
             <a href="{{ url_for('products', category='floor-sweeper') }}" class="category-card">
-                <div class="category-image">
-                    <i class="fas fa-wind"></i>
-                </div>
-                <div class="category-info">
+                <i class="fas fa-wind category-icon"></i>
+                <div class="category-content">
                     <h3>Floor Sweepers</h3>
-                    <p>Powerful sweepers for debris removal and dust control</p>
-                    <span class="category-link">Explore Products <i class="fas fa-arrow-right"></i></span>
+                    <p>Powerful sweepers for efficient debris removal and dust control in large industrial spaces.</p>
+                    <span class="category-link">View Products <i class="fas fa-arrow-right"></i></span>
                 </div>
             </a>
         </div>
@@ -85,31 +109,40 @@
 </section>
 
 <!-- Featured Products -->
-<section class="featured-products">
+<section class="products-section">
     <div class="container">
-        <h2 class="section-title">Featured Products</h2>
+        <div class="section-header">
+            <span class="section-label"><i class="fas fa-star"></i> Featured</span>
+            <h2 class="section-title">Best-Selling Equipment</h2>
+            <p class="section-subtitle">Discover our most popular industrial cleaning solutions trusted by businesses worldwide.</p>
+        </div>
         <div class="products-grid">
             {% for product in featured_products %}
             <div class="product-card">
                 <div class="product-image">
+                    {% if product.featured %}
+                    <span class="product-badge">Featured</span>
+                    {% endif %}
                     <i class="fas fa-cogs"></i>
                 </div>
                 <div class="product-info">
-                    <span class="product-category">
-                        {{ 'Floor Scrubber' if product.category == 'floor-scrubber' else 'Floor Sweeper' }}
+                    <span class="product-category-tag">
+                        {{ 'Scrubber' if product.category == 'floor-scrubber' else 'Sweeper' }}
                     </span>
                     <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
                     <p class="product-description">{{ product.description[:100] }}...</p>
                     <div class="product-footer">
-                        <span class="product-price">${{ "{:,.2f}".format(product.price) }}</span>
-                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                        <span class="product-price">${{ "{:,.0f}".format(product.price) }} <span>USD</span></span>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-outline">Details</a>
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
-        <div class="section-cta">
-            <a href="{{ url_for('products') }}" class="btn btn-secondary">View All Products</a>
+        <div style="text-align: center; margin-top: 50px;">
+            <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-th-large"></i> View All Products
+            </a>
         </div>
     </div>
 </section>
@@ -119,8 +152,10 @@
     <div class="container">
         <div class="cta-content">
             <h2>Ready to Upgrade Your Cleaning Equipment?</h2>
-            <p>Get in touch with our team for a free consultation and customized quote</p>
-            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Contact Us Today</a>
+            <p>Get a free consultation and customized quote from our experts today.</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-lg">
+                <i class="fas fa-phone"></i> Contact Us Now
+            </a>
         </div>
     </div>
 </section>
