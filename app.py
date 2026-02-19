@@ -474,5 +474,11 @@ if __name__ == '__main__':
     with app.app_context():
         init_db(app)
     # 端口固定为 8009，所有环境统一使用此端口
+    # 明确使用 PORT 环境变量，忽略系统环境变量 _FAAS_RUNTIME_PORT 等
     port = int(os.environ.get('PORT', 8009))
+    print(f"\n{'='*50}")
+    print(f"RONLON 服务启动")
+    print(f"端口: {port}")
+    print(f"访问地址: http://localhost:{port}")
+    print(f"{'='*50}\n")
     app.run(host='0.0.0.0', port=port, debug=True)

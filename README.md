@@ -56,12 +56,27 @@ pip install -r requirements.txt
 
 ## Running the Application
 
-### Development
+### 推荐启动方式
+
 ```bash
+# 方式1: 直接运行 Python
 python app.py
+
+# 方式2: 使用启动脚本
+./start.sh
 ```
 
 The application will start on `http://localhost:8009`
+
+### ⚠️ 端口冲突解决
+
+如果遇到 "Address already in use" 错误：
+
+1. 确保使用正确端口 8009
+2. 检查是否有其他程序占用端口
+3. 查看 [PROJECT_RULES.md](./PROJECT_RULES.md) 了解端口规则
+
+**注意**: 系统端口 9000 已被沙箱系统服务占用，本项目使用 8009 端口。
 
 ### Using Coze CLI
 ```bash
