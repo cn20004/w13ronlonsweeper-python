@@ -803,6 +803,70 @@ section {
     color: var(--gray-400);
 }
 
+/* ==================== PAGINATION ==================== */
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: 50px;
+    padding: 30px 0;
+}
+
+.pagination-info {
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagination-btn {
+    min-width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    background: white;
+    border: 1px solid var(--gray-200);
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.pagination-btn:hover:not(.disabled):not(.active) {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.pagination-btn.active {
+    background: var(--gradient-primary);
+    color: white;
+    border-color: transparent;
+    box-shadow: var(--shadow);
+}
+
+.pagination-btn.disabled {
+    color: var(--gray-300);
+    cursor: not-allowed;
+    background: var(--gray-50);
+}
+
+.pagination-ellipsis {
+    padding: 0 8px;
+    color: var(--gray-400);
+    font-size: 16px;
+}
+
 /* ==================== PAGE HEADER ==================== */
 .page-header {
     background: var(--gradient-hero);

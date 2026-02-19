@@ -36,13 +36,25 @@ def index():
 
 @app.route('/products')
 def products():
-    """Products page"""
+    """Products page with pagination"""
     category = request.args.get('category', 'all')
+    page = request.args.get('page', 1, type=int)
+    per_page = 21  # 每页显示21个产品
+    
+    # 根据分类查询并分页
     if category == 'all':
-        products = Product.query.all()
+        pagination = Product.query.order_by(Product.featured.desc(), Product.created_at.desc()).paginate(
+            page=page, per_page=per_page, error_out=False
+        )
     else:
-        products = Product.query.filter_by(category=category).all()
-    return render_template('products.html', products=products, current_category=category)
+        pagination = Product.query.filter_by(category=category).order_by(
+            Product.featured.desc(), Product.created_at.desc()
+        ).paginate(page=page, per_page=per_page, error_out=False)
+    
+    return render_template('products.html', 
+                         products=pagination.items, 
+                         pagination=pagination,
+                         current_category=category)
 
 @app.route('/product/<int:product_id>')
 def product_detail(product_id):

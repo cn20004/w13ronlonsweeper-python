@@ -66,6 +66,57 @@
             </div>
             {% endfor %}
         </div>
+        
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} - 
+                {{ pagination.page * pagination.per_page if pagination.page < pagination.pages else pagination.total }} 
+                of {{ pagination.total }} products
+            </div>
+            <div class="pagination">
+                <!-- 上一页 -->
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('products', page=pagination.prev_num, category=current_category) }}" 
+                   class="pagination-btn" title="Previous Page">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% else %}
+                <span class="pagination-btn disabled">
+                    <i class="fas fa-chevron-left"></i>
+                </span>
+                {% endif %}
+                
+                <!-- 页码 -->
+                {% for page_num in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <span class="pagination-btn active">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('products', page=page_num, category=current_category) }}" 
+                           class="pagination-btn">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagination-ellipsis">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                <!-- 下一页 -->
+                {% if pagination.has_next %}
+                <a href="{{ url_for('products', page=pagination.next_num, category=current_category) }}" 
+                   class="pagination-btn" title="Next Page">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="pagination-btn disabled">
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
         {% else %}
         <div class="error-page" style="min-height: 400px; padding: 40px 0;">
             <div class="error-content">
