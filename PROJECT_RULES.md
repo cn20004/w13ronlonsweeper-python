@@ -31,6 +31,7 @@
 |--------|-----|
 | **API Token** | `oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU` |
 | **Account ID** | `1d0ffcf050ee5df3adcc3c3c9c2e4554` |
+| **Zone ID** | `b703badd5e7b8802de8be179328cb56a` |
 
 ### Cloudflare API 使用
 
@@ -66,6 +67,19 @@ curl -X GET "https://api.cloudflare.com/client/v4/zones?name=ronlonsweeper.com" 
   -H "Authorization: Bearer oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU" \
   -H "Content-Type: application/json"
 ```
+
+### 当前DNS记录
+| 记录名称 | 类型 | 内容 | 代理状态 |
+|----------|------|------|----------|
+| `ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
+| `www.ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
+| `*.ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
+| `ronlonsweeper.com` | MX | `route1/2/3.mx.cloudflare.net` | 邮件路由 |
+| `ronlonsweeper.com` | TXT | SPF记录 | - |
+
+### 名称服务器
+- `martha.ns.cloudflare.com`
+- `nitin.ns.cloudflare.com`
 
 ---
 
