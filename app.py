@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash, make_response
 from models import db, Product, Admin, ContactMessage, BlogPost, init_db
 from functools import wraps
 from datetime import datetime
@@ -25,6 +25,18 @@ def from_json_filter(s):
         return json.loads(s)
     except:
         return []
+
+# 添加缓存控制头 - 强制Cloudflare不缓存动态页面
+@app.after_request
+def add_cache_control_headers(response):
+    # 对所有HTML页面禁止缓存
+    if response.content_type and 'text/html' in response.content_type:
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        # 添加版本号头，方便调试
+        response.headers['X-Content-Version'] = '2026-02-20-v1'
+    return response
 
 # ==================== Frontend Routes ====================
 
