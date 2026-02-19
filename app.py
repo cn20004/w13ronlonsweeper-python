@@ -466,6 +466,124 @@ def admin_blog_toggle_status(post_id):
     db.session.commit()
     return jsonify({'success': True, 'status': post.status})
 
+# ==================== Admin User Management ====================
+
+@app.route('/admin/admins')
+@login_required
+def admin_admins():
+    """Admin users list"""
+    admins = Admin.query.order_by(Admin.created_at.desc()).all()
+    return render_template('admin/admins.html', admins=admins)
+
+@app.route('/admin/admins/add', methods=['POST'])
+@login_required
+def admin_admin_add():
+    """Add new admin"""
+    username = request.form.get('username')
+    email = request.form.get('email')
+    password = request.form.get('password')
+    confirm_password = request.form.get('confirm_password')
+    
+    # 验证
+    if not username or not email or not password:
+        flash('请填写所有必填字段', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    if password != confirm_password:
+        flash('两次输入的密码不一致', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    if len(password) < 6:
+        flash('密码长度至少6位', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    # 检查用户名和邮箱是否已存在
+    if Admin.query.filter_by(username=username).first():
+        flash('用户名已存在', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    if Admin.query.filter_by(email=email).first():
+        flash('邮箱已被使用', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    # 创建新管理员
+    admin = Admin(username=username, email=email)
+    admin.set_password(password)
+    db.session.add(admin)
+    db.session.commit()
+    
+    flash(f'管理员 {username} 添加成功！', 'success')
+    return redirect(url_for('admin_admins'))
+
+@app.route('/admin/admins/edit', methods=['POST'])
+@login_required
+def admin_admin_edit():
+    """Edit admin info"""
+    admin_id = request.form.get('admin_id')
+    username = request.form.get('username')
+    email = request.form.get('email')
+    
+    admin = Admin.query.get_or_404(admin_id)
+    
+    # 检查用户名是否被其他管理员使用
+    existing = Admin.query.filter(Admin.username == username, Admin.id != admin_id).first()
+    if existing:
+        flash('用户名已被其他管理员使用', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    # 检查邮箱是否被其他管理员使用
+    existing = Admin.query.filter(Admin.email == email, Admin.id != admin_id).first()
+    if existing:
+        flash('邮箱已被其他管理员使用', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    admin.username = username
+    admin.email = email
+    db.session.commit()
+    
+    flash('管理员信息更新成功！', 'success')
+    return redirect(url_for('admin_admins'))
+
+@app.route('/admin/admins/password', methods=['POST'])
+@login_required
+def admin_admin_password():
+    """Change admin password"""
+    admin_id = request.form.get('admin_id')
+    new_password = request.form.get('new_password')
+    confirm_password = request.form.get('confirm_password')
+    
+    if new_password != confirm_password:
+        flash('两次输入的密码不一致', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    if len(new_password) < 6:
+        flash('密码长度至少6位', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    admin = Admin.query.get_or_404(admin_id)
+    admin.set_password(new_password)
+    db.session.commit()
+    
+    flash(f'管理员 {admin.username} 密码修改成功！', 'success')
+    return redirect(url_for('admin_admins'))
+
+@app.route('/admin/admins/delete/<int:admin_id>', methods=['POST'])
+@login_required
+def admin_admin_delete(admin_id):
+    """Delete admin"""
+    # 不能删除自己
+    if admin_id == session.get('admin_id'):
+        flash('不能删除自己的账号！', 'error')
+        return redirect(url_for('admin_admins'))
+    
+    admin = Admin.query.get_or_404(admin_id)
+    username = admin.username
+    db.session.delete(admin)
+    db.session.commit()
+    
+    flash(f'管理员 {username} 已删除！', 'success')
+    return redirect(url_for('admin_admins'))
+
 # ==================== Error Handlers ====================
 
 @app.errorhandler(404)
