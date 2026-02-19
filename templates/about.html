@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - CleanPro Industrial Cleaning{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>About Us</h1>
+        <p>Learn more about CleanPro and our commitment to excellence</p>
+    </div>
+</section>
+
+<!-- About Content -->
+<section class="about-content">
+    <div class="container">
+        <div class="about-layout">
+            <div class="about-text">
+                <h2>Our Story</h2>
+                <p>Founded in 2010, CleanPro has grown from a small local manufacturer to a leading global supplier of industrial floor cleaning equipment. Our mission is to provide businesses worldwide with high-quality, reliable cleaning solutions that improve operational efficiency and create cleaner, safer work environments.</p>
+                
+                <p>With over a decade of experience in the industry, we understand the unique challenges faced by facilities managers, cleaning contractors, and business owners. That's why we've designed our products to be durable, efficient, and easy to use, ensuring maximum productivity and minimal downtime.</p>
+                
+                <h2>Our Mission</h2>
+                <p>To be the trusted partner for businesses seeking professional cleaning solutions by delivering innovative products, exceptional service, and unwavering commitment to quality.</p>
+                
+                <h2>Our Values</h2>
+                <ul class="values-list">
+                    <li><i class="fas fa-check"></i> <strong>Quality:</strong> We never compromise on quality, using only premium materials and components</li>
+                    <li><i class="fas fa-check"></i> <strong>Innovation:</strong> Continuously improving our products through research and development</li>
+                    <li><i class="fas fa-check"></i> <strong>Customer Focus:</strong> Putting our customers' needs at the center of everything we do</li>
+                    <li><i class="fas fa-check"></i> <strong>Integrity:</strong> Building trust through honest business practices and transparent communication</li>
+                </ul>
+            </div>
+            <div class="about-image">
+                <i class="fas fa-industry fa-5x"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">15+</div>
+                <div class="stat-label">Years of Experience</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Countries Served</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">10,000+</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Quality Guarantee</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="why-choose-us">
+    <div class="container">
+        <h2 class="section-title">Why Choose CleanPro?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <h3>ISO Certified</h3>
+                <p>Our manufacturing processes are ISO 9001 certified, ensuring consistent quality</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3>Fast Delivery</h3>
+                <p>Quick turnaround times with reliable worldwide shipping options</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <h3>Expert Support</h3>
+                <p>Dedicated technical support team available 24/7 to assist you</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-wrench"></i>
+                </div>
+                <h3>After-Sales Service</h3>
+                <p>Comprehensive warranty and maintenance support for peace of mind</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Work With Us?</h2>
+            <p>Contact our team today to discuss your cleaning equipment needs</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Get in Touch</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

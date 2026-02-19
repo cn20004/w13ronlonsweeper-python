@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Products - Industrial Cleaning Equipment | CleanPro{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>Our Products</h1>
+        <p>Explore our complete range of industrial floor cleaning equipment</p>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="products-section">
+    <div class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-buttons">
+                <a href="{{ url_for('products', category='all') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'all' else '' }}">All Products</a>
+                <a href="{{ url_for('products', category='floor-scrubber') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'floor-scrubber' else '' }}">Floor Scrubbers</a>
+                <a href="{{ url_for('products', category='floor-sweeper') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'floor-sweeper' else '' }}">Floor Sweepers</a>
+            </div>
+            <div class="products-count">
+                <span>{{ products|length }} products found</span>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">
+                        {{ 'Floor Scrubber' if product.category == 'floor-scrubber' else 'Floor Sweeper' }}
+                    </span>
+                    <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                    <p class="product-description">{{ product.description[:120] }}...</p>
+                    <div class="product-footer">
+                        <span class="product-price">${{ "{:,.2f}".format(product.price) }}</span>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if products|length == 0 %}
+        <div class="no-products">
+            <i class="fas fa-box-open"></i>
+            <h3>No products found</h3>
+            <p>Please try selecting a different category</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Need Help Choosing the Right Equipment?</h2>
+            <p>Our team of experts can help you find the perfect solution for your cleaning needs</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Get Expert Advice</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
