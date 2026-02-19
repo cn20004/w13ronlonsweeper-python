@@ -46,7 +46,11 @@
                     {% if product.featured %}
                     <span class="product-badge">Featured</span>
                     {% endif %}
+                    {% if product.image %}
+                    <img src="{{ product.image }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
                     <i class="fas fa-cogs"></i>
+                    {% endif %}
                 </div>
                 <div class="product-info">
                     <span class="product-category-tag">
