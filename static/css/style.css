@@ -237,6 +237,14 @@ img {
     position: relative;
     z-index: 1;
     max-width: 700px;
+    /* 添加半透明深色背景，让文字清晰可读 */
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.75) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
 .hero-badge {
@@ -325,6 +333,8 @@ img {
     width: 45%;
     max-width: 600px;
     z-index: 0;
+    /* 添加轻微的遮罩，让图片不过于突出 */
+    opacity: 0.9;
 }
 
 .hero-image-inner {
