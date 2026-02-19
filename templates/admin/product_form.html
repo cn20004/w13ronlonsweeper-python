@@ -1,15 +1,15 @@
 {% extends "admin/base.html" %}
 
-{% block title %}{{ 'Add Product' if not product else 'Edit Product' }} - Admin{% endblock %}
+{% block title %}{{ '添加产品' if not product else '编辑产品' }} - 后台管理{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">{{ 'Add New Product' if not product else 'Edit Product' }}</h1>
-        <p class="page-subtitle">{{ 'Create a new product listing' if not product else 'Update product information' }}</p>
+        <h1 class="page-title">{{ '添加新产品' if not product else '编辑产品' }}</h1>
+        <p class="page-subtitle">{{ '创建新的产品信息' if not product else '更新产品信息' }}</p>
     </div>
     <a href="{{ url_for('admin_products') }}" class="btn btn-outline">
-        <i class="fas fa-arrow-left"></i> Back to Products
+        <i class="fas fa-arrow-left"></i> 返回列表
     </a>
 </div>
 
@@ -19,46 +19,47 @@
             <!-- Left Column -->
             <div class="form-column">
                 <div class="form-section">
-                    <h3>Basic Information</h3>
+                    <h3>基本信息</h3>
                     
                     <div class="form-group">
-                        <label for="name">Product Name *</label>
+                        <label for="name">产品名称 *</label>
                         <input type="text" id="name" name="name" 
                                value="{{ product.name if product else '' }}" 
-                               placeholder="e.g., Industrial Floor Scrubber X2000" required>
+                               placeholder="例如：工业洗地机 X2000" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="category">Category *</label>
+                        <label for="category">产品分类 *</label>
                         <select id="category" name="category" required>
-                            <option value="">Select category</option>
+                            <option value="">选择分类</option>
                             <option value="floor-scrubber" {{ 'selected' if product and product.category == 'floor-scrubber' else '' }}>
-                                Floor Scrubber
+                                洗地机
                             </option>
                             <option value="floor-sweeper" {{ 'selected' if product and product.category == 'floor-sweeper' else '' }}>
-                                Floor Sweeper
+                                扫地机
                             </option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label for="price">Price (USD) *</label>
+                        <label for="price">价格 (美元)</label>
                         <input type="number" id="price" name="price" step="0.01" min="0"
                                value="{{ product.price if product else '' }}" 
-                               placeholder="0.00" required>
+                               placeholder="0.00（留空表示询价）">
+                        <p class="form-hint">留空或设为0表示询价，不在前台显示价格</p>
                     </div>
                     
                     <div class="form-group">
-                        <label for="description">Description *</label>
+                        <label for="description">产品描述 *</label>
                         <textarea id="description" name="description" rows="5" required
-                                  placeholder="Describe your product in detail...">{{ product.description if product else '' }}</textarea>
+                                  placeholder="详细描述您的产品...">{{ product.description if product else '' }}</textarea>
                     </div>
                     
                     <div class="form-group checkbox-group">
                         <label class="checkbox-label">
                             <input type="checkbox" name="featured" {{ 'checked' if product and product.featured else '' }}>
                             <span class="checkmark"></span>
-                            Mark as Featured Product
+                            设为推荐产品
                         </label>
                     </div>
                 </div>
@@ -67,14 +68,14 @@
             <!-- Right Column -->
             <div class="form-column">
                 <div class="form-section">
-                    <h3>Key Features</h3>
-                    <p class="form-hint">Add the main features of your product</p>
+                    <h3>产品特点</h3>
+                    <p class="form-hint">添加产品的主要特点</p>
                     
                     <div id="features-container">
                         {% if product and product.features %}
                             {% for feature in product.features | from_json %}
                             <div class="dynamic-field">
-                                <input type="text" name="features" value="{{ feature }}" placeholder="e.g., Cleaning width: 50cm">
+                                <input type="text" name="features" value="{{ feature }}" placeholder="例如：清洗宽度：50cm">
                                 <button type="button" class="remove-btn" onclick="removeField(this)">
                                     <i class="fas fa-times"></i>
                                 </button>
@@ -83,20 +84,20 @@
                         {% endif %}
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" onclick="addFeature()">
-                        <i class="fas fa-plus"></i> Add Feature
+                        <i class="fas fa-plus"></i> 添加特点
                     </button>
                 </div>
                 
                 <div class="form-section">
-                    <h3>Specifications</h3>
-                    <p class="form-hint">Add technical specifications</p>
+                    <h3>技术规格</h3>
+                    <p class="form-hint">添加技术参数</p>
                     
                     <div id="specs-container">
                         {% if product and product.specifications %}
                             {% for key, value in (product.specifications | from_json).items() %}
                             <div class="dynamic-field specs-field">
-                                <input type="text" name="spec_key" value="{{ key }}" placeholder="Specification name">
-                                <input type="text" name="spec_value" value="{{ value }}" placeholder="Value">
+                                <input type="text" name="spec_key" value="{{ key }}" placeholder="参数名称">
+                                <input type="text" name="spec_value" value="{{ value }}" placeholder="参数值">
                                 <button type="button" class="remove-btn" onclick="removeField(this)">
                                     <i class="fas fa-times"></i>
                                 </button>
@@ -105,16 +106,16 @@
                         {% endif %}
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" onclick="addSpec()">
-                        <i class="fas fa-plus"></i> Add Specification
+                        <i class="fas fa-plus"></i> 添加规格
                     </button>
                 </div>
             </div>
         </div>
         
         <div class="form-actions">
-            <a href="{{ url_for('admin_products') }}" class="btn btn-outline">Cancel</a>
+            <a href="{{ url_for('admin_products') }}" class="btn btn-outline">取消</a>
             <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i> {{ 'Add Product' if not product else 'Save Changes' }}
+                <i class="fas fa-save"></i> {{ '添加产品' if not product else '保存更改' }}
             </button>
         </div>
     </form>
@@ -128,7 +129,7 @@ function addFeature() {
     const div = document.createElement('div');
     div.className = 'dynamic-field';
     div.innerHTML = `
-        <input type="text" name="features" placeholder="e.g., Cleaning width: 50cm">
+        <input type="text" name="features" placeholder="例如：清洗宽度：50cm">
         <button type="button" class="remove-btn" onclick="removeField(this)">
             <i class="fas fa-times"></i>
         </button>
@@ -141,8 +142,8 @@ function addSpec() {
     const div = document.createElement('div');
     div.className = 'dynamic-field specs-field';
     div.innerHTML = `
-        <input type="text" name="spec_key" placeholder="Specification name">
-        <input type="text" name="spec_value" placeholder="Value">
+        <input type="text" name="spec_key" placeholder="参数名称">
+        <input type="text" name="spec_value" placeholder="参数值">
         <button type="button" class="remove-btn" onclick="removeField(this)">
             <i class="fas fa-times"></i>
         </button>

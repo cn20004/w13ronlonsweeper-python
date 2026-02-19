@@ -1,15 +1,15 @@
 {% extends "admin/base.html" %}
 
-{% block title %}{{ 'Add Post' if not post else 'Edit Post' }} - Admin{% endblock %}
+{% block title %}{{ '写文章' if not post else '编辑文章' }} - 后台管理{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">{{ 'Write New Post' if not post else 'Edit Post' }}</h1>
-        <p class="page-subtitle">{{ 'Create a new blog article' if not post else 'Update your article' }}</p>
+        <h1 class="page-title">{{ '写新文章' if not post else '编辑文章' }}</h1>
+        <p class="page-subtitle">{{ '创建新的博客文章' if not post else '更新文章内容' }}</p>
     </div>
     <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">
-        <i class="fas fa-arrow-left"></i> Back to Posts
+        <i class="fas fa-arrow-left"></i> 返回列表
     </a>
 </div>
 
@@ -19,26 +19,26 @@
             <!-- Left Column -->
             <div class="form-column" style="flex: 2;">
                 <div class="form-section">
-                    <h3>Content</h3>
+                    <h3>文章内容</h3>
                     
                     <div class="form-group">
-                        <label for="title">Title *</label>
+                        <label for="title">标题 *</label>
                         <input type="text" id="title" name="title" 
                                value="{{ post.title if post else '' }}" 
-                               placeholder="Enter a compelling title" required>
+                               placeholder="输入一个吸引人的标题" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="excerpt">Excerpt</label>
+                        <label for="excerpt">摘要</label>
                         <textarea id="excerpt" name="excerpt" rows="2" 
-                                  placeholder="Brief summary of the article (shown in listings)">{{ post.excerpt if post else '' }}</textarea>
+                                  placeholder="文章的简短摘要（在列表中显示）">{{ post.excerpt if post else '' }}</textarea>
                     </div>
                     
                     <div class="form-group">
-                        <label for="content">Content *</label>
+                        <label for="content">正文 *</label>
                         <textarea id="content" name="content" rows="15" required
-                                  placeholder="Write your article content here. You can use HTML tags.">{{ post.content if post else '' }}</textarea>
-                        <small style="color: var(--gray-500);">Supports HTML tags like &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, etc.</small>
+                                  placeholder="在这里写文章内容。可以使用 HTML 标签。">{{ post.content if post else '' }}</textarea>
+                        <small style="color: var(--gray-500);">支持 HTML 标签，如 &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt; 等</small>
                     </div>
                 </div>
             </div>
@@ -46,35 +46,35 @@
             <!-- Right Column -->
             <div class="form-column" style="flex: 1;">
                 <div class="form-section">
-                    <h3>Settings</h3>
+                    <h3>设置</h3>
                     
                     <div class="form-group">
-                        <label for="category">Category</label>
+                        <label for="category">分类</label>
                         <select id="category" name="category">
-                            <option value="general" {{ 'selected' if post and post.category == 'general' else '' }}>General</option>
-                            <option value="news" {{ 'selected' if post and post.category == 'news' else '' }}>News</option>
-                            <option value="tips" {{ 'selected' if post and post.category == 'tips' else '' }}>Tips & Guides</option>
-                            <option value="industry" {{ 'selected' if post and post.category == 'industry' else '' }}>Industry</option>
-                            <option value="products" {{ 'selected' if post and post.category == 'products' else '' }}>Products</option>
+                            <option value="general" {{ 'selected' if post and post.category == 'general' else '' }}>综合</option>
+                            <option value="news" {{ 'selected' if post and post.category == 'news' else '' }}>新闻</option>
+                            <option value="tips" {{ 'selected' if post and post.category == 'tips' else '' }}>使用技巧</option>
+                            <option value="industry" {{ 'selected' if post and post.category == 'industry' else '' }}>行业资讯</option>
+                            <option value="products" {{ 'selected' if post and post.category == 'products' else '' }}>产品介绍</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label for="status">Status</label>
+                        <label for="status">状态</label>
                         <select id="status" name="status">
-                            <option value="draft" {{ 'selected' if post and post.status == 'draft' else '' }}>Draft</option>
-                            <option value="published" {{ 'selected' if post and post.status == 'published' else '' }}>Published</option>
+                            <option value="draft" {{ 'selected' if post and post.status == 'draft' else '' }}>草稿</option>
+                            <option value="published" {{ 'selected' if post and post.status == 'published' else '' }}>发布</option>
                         </select>
                     </div>
                     
                     {% if post %}
                     <div class="post-info">
-                        <p><strong>Author:</strong> {{ post.author.username if post.author else 'Unknown' }}</p>
-                        <p><strong>Created:</strong> {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>作者：</strong>{{ post.author.username if post.author else '未知' }}</p>
+                        <p><strong>创建时间：</strong>{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
                         {% if post.published_at %}
-                        <p><strong>Published:</strong> {{ post.published_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>发布时间：</strong>{{ post.published_at.strftime('%Y-%m-%d %H:%M') }}</p>
                         {% endif %}
-                        <p><strong>Views:</strong> {{ post.views }}</p>
+                        <p><strong>浏览量：</strong>{{ post.views }}</p>
                     </div>
                     {% endif %}
                 </div>
@@ -82,9 +82,9 @@
         </div>
         
         <div class="form-actions">
-            <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">Cancel</a>
+            <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">取消</a>
             <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i> {{ 'Publish Post' if not post else 'Save Changes' }}
+                <i class="fas fa-save"></i> {{ '发布文章' if not post else '保存更改' }}
             </button>
         </div>
     </form>

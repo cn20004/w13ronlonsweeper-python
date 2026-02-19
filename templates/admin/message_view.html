@@ -1,15 +1,15 @@
 {% extends "admin/base.html" %}
 
-{% block title %}Message from {{ message.name }} - Admin{% endblock %}
+{% block title %}留言详情 - {{ message.name }} - 后台管理{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Message Details</h1>
-        <p class="page-subtitle">View and manage this inquiry</p>
+        <h1 class="page-title">留言详情</h1>
+        <p class="page-subtitle">查看和管理此咨询</p>
     </div>
     <a href="{{ url_for('admin_messages') }}" class="btn btn-outline">
-        <i class="fas fa-arrow-left"></i> Back to Messages
+        <i class="fas fa-arrow-left"></i> 返回列表
     </a>
 </div>
 
@@ -20,10 +20,10 @@
             <div>
                 <h3>{{ message.subject|title }}</h3>
                 <span class="status-badge status-{{ message.status }}">
-                    {{ message.status|title }}
+                    {% if message.status == 'new' %}新{% elif message.status == 'read' %}已读{% elif message.status == 'replied' %}已回复{% else %}已归档{% endif %}
                 </span>
             </div>
-            <span class="message-date">{{ message.created_at.strftime('%B %d, %Y at %H:%M') }}</span>
+            <span class="message-date">{{ message.created_at.strftime('%Y年%m月%d日 %H:%M') }}</span>
         </div>
         <div class="card-body">
             <div class="message-text">
@@ -35,7 +35,7 @@
     <!-- Contact Info -->
     <div class="card contact-info-card">
         <div class="card-header">
-            <h3>Contact Information</h3>
+            <h3>联系信息</h3>
         </div>
         <div class="card-body">
             <div class="contact-info-item">
@@ -43,7 +43,7 @@
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="info-content">
-                    <label>Name</label>
+                    <label>姓名</label>
                     <p>{{ message.name }}</p>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                     <i class="fas fa-envelope"></i>
                 </div>
                 <div class="info-content">
-                    <label>Email</label>
+                    <label>邮箱</label>
                     <p><a href="mailto:{{ message.email }}">{{ message.email }}</a></p>
                 </div>
             </div>
@@ -64,7 +64,7 @@
                     <i class="fas fa-building"></i>
                 </div>
                 <div class="info-content">
-                    <label>Company</label>
+                    <label>公司</label>
                     <p>{{ message.company }}</p>
                 </div>
             </div>
@@ -76,7 +76,7 @@
                     <i class="fas fa-phone"></i>
                 </div>
                 <div class="info-content">
-                    <label>Phone</label>
+                    <label>电话</label>
                     <p><a href="tel:{{ message.phone }}">{{ message.phone }}</a></p>
                 </div>
             </div>
@@ -86,7 +86,7 @@
         <div class="card-footer">
             <a href="mailto:{{ message.email }}?subject=Re: {{ message.subject|title }}" 
                class="btn btn-primary btn-block">
-                <i class="fas fa-reply"></i> Reply via Email
+                <i class="fas fa-reply"></i> 邮件回复
             </a>
         </div>
     </div>
@@ -95,25 +95,25 @@
 <!-- Status Actions -->
 <div class="card">
     <div class="card-header">
-        <h3>Update Status</h3>
+        <h3>更新状态</h3>
     </div>
     <div class="card-body">
         <div class="status-actions">
             <button class="status-btn {{ 'active' if message.status == 'new' else '' }}" 
                     onclick="updateStatus('new')">
-                <i class="fas fa-circle"></i> New
+                <i class="fas fa-circle"></i> 新留言
             </button>
             <button class="status-btn {{ 'active' if message.status == 'read' else '' }}" 
                     onclick="updateStatus('read')">
-                <i class="fas fa-envelope-open"></i> Read
+                <i class="fas fa-envelope-open"></i> 已读
             </button>
             <button class="status-btn {{ 'active' if message.status == 'replied' else '' }}" 
                     onclick="updateStatus('replied')">
-                <i class="fas fa-reply"></i> Replied
+                <i class="fas fa-reply"></i> 已回复
             </button>
             <button class="status-btn {{ 'active' if message.status == 'archived' else '' }}" 
                     onclick="updateStatus('archived')">
-                <i class="fas fa-archive"></i> Archived
+                <i class="fas fa-archive"></i> 已归档
             </button>
         </div>
     </div>
