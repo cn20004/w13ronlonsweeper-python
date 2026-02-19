@@ -11,6 +11,11 @@ app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///industrial_cleaning.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+# Session configuration for better compatibility
+app.config['SESSION_COOKIE_SECURE'] = False  # Allow HTTP in development
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # Allow cross-site requests
+
 db.init_app(app)
 
 # Custom JSON filter for templates
@@ -123,7 +128,9 @@ def blog_detail(slug):
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
+        print(f"[AUTH] Checking session for {f.__name__}: admin_id={session.get('admin_id')}")
         if 'admin_id' not in session:
+            print(f"[AUTH] No admin_id in session, redirecting to login")
             return redirect(url_for('admin_login'))
         return f(*args, **kwargs)
     return decorated_function
@@ -135,14 +142,24 @@ def admin_login():
         username = request.form.get('username')
         password = request.form.get('password')
         
+        print(f"[LOGIN] Attempting login for user: {username}")
+        
         admin = Admin.query.filter_by(username=username).first()
-        if admin and admin.check_password(password):
-            session['admin_id'] = admin.id
-            session['admin_username'] = admin.username
-            flash('Login successful!', 'success')
-            return redirect(url_for('admin_dashboard'))
+        if admin:
+            print(f"[LOGIN] Admin found: {admin.username}")
+            if admin.check_password(password):
+                print(f"[LOGIN] Password correct, setting session")
+                session['admin_id'] = admin.id
+                session['admin_username'] = admin.username
+                session.permanent = True
+                flash('Login successful!', 'success')
+                return redirect(url_for('admin_dashboard'))
+            else:
+                print(f"[LOGIN] Password incorrect")
         else:
-            flash('Invalid username or password', 'error')
+            print(f"[LOGIN] Admin not found")
+        
+        flash('Invalid username or password', 'error')
     
     return render_template('admin/login.html')
 
