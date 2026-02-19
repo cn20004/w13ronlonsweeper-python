@@ -136,8 +136,8 @@
                     <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
                     <p class="product-description">{{ product.description[:100] }}...</p>
                     <div class="product-footer">
-                        <span class="product-price">${{ "{:,.0f}".format(product.price) }} <span>USD</span></span>
-                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-outline">Details</a>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-primary">View Details</a>
+                        <a href="{{ url_for('contact') }}" class="btn btn-sm btn-outline">Get Quote</a>
                     </div>
                 </div>
             </div>
