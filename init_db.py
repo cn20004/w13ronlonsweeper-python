@@ -53,17 +53,23 @@ def import_products():
     with open(json_file, 'r', encoding='utf-8') as f:
         products_data = json.load(f)
     
+    # 获取现有图片文件列表
+    images_dir = 'static/images/products'
+    existing_images = set()
+    if os.path.exists(images_dir):
+        existing_images = set(os.listdir(images_dir))
+    
     count = 0
-    skipped = 0
     seen_slugs = set()
     
     for item in products_data:
-        name = item.get('name', '')
+        # JSON中使用 title 而不是 name
+        name = item.get('title') or item.get('name', '')
         if not name:
-            name = f"Product {count + skipped + 1}"
+            name = f"Product {count + 1}"
         
         # 生成唯一的slug
-        base_slug = slugify.slugify(name)
+        base_slug = item.get('slug') or slugify.slugify(name)
         slug = base_slug
         suffix = 1
         while slug in seen_slugs:
@@ -71,10 +77,25 @@ def import_products():
             suffix += 1
         seen_slugs.add(slug)
         
-        # 处理图片路径
-        image_path = item.get('image', '')
-        if image_path and not image_path.startswith('/static/'):
-            image_path = f"/static/images/products/{image_path.split('/')[-1]}"
+        # 查找图片文件：优先使用以slug命名的图片
+        image_path = ''
+        # 可能的图片扩展名
+        for ext in ['.webp', '.jpg', '.png', '.jpeg']:
+            img_name = f"{slug}{ext}"
+            if img_name in existing_images:
+                image_path = f"/static/images/products/{img_name}"
+                break
+        
+        # 如果没有找到以slug命名的图片，尝试从JSON中的images数组获取
+        if not image_path:
+            images = item.get('images', [])
+            if images and len(images) > 0:
+                img_name = images[0].split('/')[-1]
+                # 检查文件是否存在
+                for ext in ['.webp', '.jpg', '.png', '.jpeg']:
+                    if img_name in existing_images:
+                        image_path = f"/static/images/products/{img_name}"
+                        break
         
         product = Product(
             name=name,
