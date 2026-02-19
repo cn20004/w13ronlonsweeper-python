@@ -10,11 +10,60 @@
 |--------|-----|
 | **项目名称** | RONLON 工业洗地机外贸独立站 |
 | **技术栈** | Python Flask 3.0 + SQLite + HTML/CSS/JS |
-| **SSH服务器目录** | `w13-ronlonsweeper` |
-| **SSH服务器进程名称** | `w13-ronlonsweeper` |
+| **域名** | `ronlonsweeper.com` |
+| **项目目录** | `w13ronlonsweeper-python` |
 | **开发端口** | 5000 (本地) / 8009 (生产) |
 | **数据库** | SQLite (`industrial_cleaning.db`) |
-| **域名** | `ronlonsweeper.com` |
+
+---
+
+## VPS服务器信息 (RackNerd)
+
+### 服务器连接信息
+| 配置项 | 值 |
+|--------|-----|
+| **服务商** | RackNerd |
+| **IP地址** | `107.173.171.189` |
+| **用户名** | `root` |
+| **密码** | `jK739NHc41jUam1qYJ` |
+| **SSH端口** | `22` |
+
+### SSH连接命令
+```bash
+ssh root@107.173.171.189
+# 密码: jK739NHc41jUam1qYJ
+```
+
+### 项目部署路径
+```
+/var/www/w13ronlonsweeper-python/
+```
+
+### 进程名称
+```
+w13-ronlonsweeper
+```
+
+### 服务器管理命令
+```bash
+# SSH登录
+ssh root@107.173.171.189
+
+# 进入项目目录
+cd /var/www/w13ronlonsweeper-python
+
+# 查看进程状态
+pm2 status
+
+# 重启服务
+pm2 restart w13-ronlonsweeper
+
+# 查看日志
+pm2 logs w13-ronlonsweeper
+
+# 拉取最新代码
+git pull gitee main
+```
 
 ---
 
@@ -25,6 +74,7 @@
 |--------|-----|
 | **域名** | `ronlonsweeper.com` |
 | **托管平台** | Cloudflare |
+| **指向服务器** | `107.173.171.189` (RackNerd VPS) |
 
 ### API认证信息
 | 配置项 | 值 |
@@ -71,9 +121,9 @@ curl -X GET "https://api.cloudflare.com/client/v4/zones?name=ronlonsweeper.com" 
 ### 当前DNS记录
 | 记录名称 | 类型 | 内容 | 代理状态 |
 |----------|------|------|----------|
-| `ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
-| `www.ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
-| `*.ronlonsweeper.com` | A | `206.168.149.26` | 已代理 ✅ |
+| `ronlonsweeper.com` | A | `107.173.171.189` | 已代理 ✅ |
+| `www.ronlonsweeper.com` | A | `107.173.171.189` | 已代理 ✅ |
+| `*.ronlonsweeper.com` | A | `107.173.171.189` | 已代理 ✅ |
 | `ronlonsweeper.com` | MX | `route1/2/3.mx.cloudflare.net` | 邮件路由 |
 | `ronlonsweeper.com` | TXT | SPF记录 | - |
 
@@ -85,20 +135,47 @@ curl -X GET "https://api.cloudflare.com/client/v4/zones?name=ronlonsweeper.com" 
 
 ## 部署配置
 
-### SSH服务器路径
+### 部署路径
 ```
-~/w13-ronlonsweeper/
+/var/www/w13ronlonsweeper-python/
 ```
 
 ### 进程管理
 ```bash
 # 查看进程状态
-ps aux | grep w13-ronlonsweeper
+pm2 status
 
 # 重启服务
 pm2 restart w13-ronlonsweeper
 
 # 查看日志
+pm2 logs w13-ronlonsweeper
+
+# 停止服务
+pm2 stop w13-ronlonsweeper
+
+# 启动服务
+pm2 start w13-ronlonsweeper
+```
+
+### 部署流程
+```bash
+# 1. SSH登录服务器
+ssh root@107.173.171.189
+
+# 2. 进入项目目录
+cd /var/www/w13ronlonsweeper-python
+
+# 3. 拉取最新代码
+git pull gitee main
+
+# 4. 安装依赖（如有更新）
+pip install -r requirements.txt
+
+# 5. 重启服务
+pm2 restart w13-ronlonsweeper
+
+# 6. 查看日志确认
 pm2 logs w13-ronlonsweeper
 ```
 
