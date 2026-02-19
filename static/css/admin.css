@@ -288,7 +288,8 @@ body {
 
 /* ==================== FLASH MESSAGES ==================== */
 .flash-messages {
-    padding: 16px 24px;
+    padding: 0;
+    margin-bottom: 16px;
 }
 
 .flash-message {

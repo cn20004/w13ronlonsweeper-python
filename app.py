@@ -128,10 +128,10 @@ def blog_detail(slug):
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        print(f"[AUTH] Checking session for {f.__name__}: admin_id={session.get('admin_id')}")
         if 'admin_id' not in session:
-            print(f"[AUTH] No admin_id in session, redirecting to login")
-            return redirect(url_for('admin_login'))
+            # 直接返回登录页面而不是重定向
+            return render_template('admin/login.html', 
+                error_message="Please log in to access the admin panel.")
         return f(*args, **kwargs)
     return decorated_function
 
@@ -142,22 +142,32 @@ def admin_login():
         username = request.form.get('username')
         password = request.form.get('password')
         
-        print(f"[LOGIN] Attempting login for user: {username}")
-        
         admin = Admin.query.filter_by(username=username).first()
-        if admin:
-            print(f"[LOGIN] Admin found: {admin.username}")
-            if admin.check_password(password):
-                print(f"[LOGIN] Password correct, setting session")
-                session['admin_id'] = admin.id
-                session['admin_username'] = admin.username
-                session.permanent = True
-                flash('Login successful!', 'success')
-                return redirect(url_for('admin_dashboard'))
-            else:
-                print(f"[LOGIN] Password incorrect")
-        else:
-            print(f"[LOGIN] Admin not found")
+        if admin and admin.check_password(password):
+            session['admin_id'] = admin.id
+            session['admin_username'] = admin.username
+            session.permanent = True
+            
+            # 直接渲染 dashboard 而不是重定向（解决预览窗口 cookie 问题）
+            products_count = Product.query.count()
+            messages_count = ContactMessage.query.count()
+            new_messages = ContactMessage.query.filter_by(status='new').count()
+            featured_products = Product.query.filter_by(featured=True).count()
+            blog_count = BlogPost.query.count()
+            published_posts = BlogPost.query.filter_by(status='published').count()
+            recent_messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(5).all()
+            recent_posts = BlogPost.query.order_by(BlogPost.created_at.desc()).limit(3).all()
+            
+            return render_template('admin/dashboard.html',
+                products_count=products_count,
+                messages_count=messages_count,
+                new_messages=new_messages,
+                featured_products=featured_products,
+                blog_count=blog_count,
+                published_posts=published_posts,
+                recent_messages=recent_messages,
+                recent_posts=recent_posts,
+                login_success=True)
         
         flash('Invalid username or password', 'error')
     
