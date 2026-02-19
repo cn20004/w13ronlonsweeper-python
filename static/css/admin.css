@@ -398,6 +398,11 @@ body {
     color: var(--danger);
 }
 
+.stat-icon-secondary {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--secondary);
+}
+
 .stat-value {
     font-size: 32px;
     font-weight: 800;

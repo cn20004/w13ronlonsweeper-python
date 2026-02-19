@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Blog - Industrial Cleaning Tips & News | CleanPro{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Blog</span>
+        </nav>
+        <h1>Blog & News</h1>
+        <p>Industry insights, cleaning tips, and company updates</p>
+    </div>
+</section>
+
+<!-- Blog Section -->
+<section class="blog-section" style="padding: 80px 0; background: var(--gray-50);">
+    <div class="container">
+        <!-- Category Filter -->
+        <div class="filter-bar" style="margin-bottom: 40px;">
+            <div class="filter-buttons">
+                <a href="{{ url_for('blog', category='all') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'all' else '' }}">
+                   All Posts
+                </a>
+                <a href="{{ url_for('blog', category='news') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'news' else '' }}">
+                   News
+                </a>
+                <a href="{{ url_for('blog', category='tips') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'tips' else '' }}">
+                   Tips & Guides
+                </a>
+                <a href="{{ url_for('blog', category='industry') }}" 
+                   class="filter-btn {{ 'active' if current_category == 'industry' else '' }}">
+                   Industry
+                </a>
+            </div>
+        </div>
+
+        <!-- Blog Grid -->
+        {% if posts %}
+        <div class="blog-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px;">
+            {% for post in posts %}
+            <article class="blog-card" style="background: white; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow); transition: var(--transition);">
+                <div class="blog-image" style="height: 200px; background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-50) 100%); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-newspaper" style="font-size: 60px; color: var(--gray-300);"></i>
+                </div>
+                <div class="blog-content" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <span style="padding: 4px 12px; background: rgba(14, 165, 233, 0.1); color: var(--primary); font-size: 12px; font-weight: 600; border-radius: 100px;">
+                            {{ post.category|title }}
+                        </span>
+                        <span style="color: var(--gray-400); font-size: 13px;">
+                            {{ post.published_at.strftime('%b %d, %Y') if post.published_at else post.created_at.strftime('%b %d, %Y') }}
+                        </span>
+                    </div>
+                    <h3 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 12px; line-height: 1.4;">
+                        <a href="{{ url_for('blog_detail', slug=post.slug) }}" style="color: inherit;">
+                            {{ post.title }}
+                        </a>
+                    </h3>
+                    <p style="color: var(--gray-500); font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+                        {% if post.excerpt %}{{ post.excerpt[:150] }}{% else %}{{ post.content|striptags }}{% endif %}...
+                    </p>
+                    <a href="{{ url_for('blog_detail', slug=post.slug) }}" style="color: var(--primary); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px;">
+                        Read More <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: 50px;">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('blog', page=pagination.prev_num, category=current_category) }}" 
+               class="btn btn-outline" style="padding: 10px 16px;">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            {% endif %}
+            
+            {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                <a href="{{ url_for('blog', page=page_num, category=current_category) }}" 
+                   class="btn {{ 'btn-primary' if page_num == pagination.page else 'btn-outline' }}" 
+                   style="padding: 10px 16px;">
+                    {{ page_num }}
+                </a>
+                {% else %}
+                <span style="padding: 10px 16px; color: var(--gray-400);">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+            <a href="{{ url_for('blog', page=pagination.next_num, category=current_category) }}" 
+               class="btn btn-outline" style="padding: 10px 16px;">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state" style="text-align: center; padding: 60px 20px;">
+            <i class="fas fa-newspaper" style="font-size: 60px; color: var(--gray-300); margin-bottom: 20px;"></i>
+            <h3 style="color: var(--dark); margin-bottom: 8px;">No posts found</h3>
+            <p style="color: var(--gray-500);">Check back later for new articles.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Stay Updated</h2>
+            <p>Subscribe to our newsletter for the latest industry news and tips.</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-lg">
+                <i class="fas fa-envelope"></i> Contact Us
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

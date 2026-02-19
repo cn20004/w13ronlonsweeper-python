@@ -29,6 +29,10 @@
                     <i class="fas fa-box"></i>
                     <span>Products</span>
                 </a>
+                <a href="{{ url_for('admin_blog') }}" class="nav-item {{ 'active' if 'admin_blog' in request.endpoint else '' }}">
+                    <i class="fas fa-blog"></i>
+                    <span>Blog</span>
+                </a>
                 <a href="{{ url_for('admin_messages') }}" class="nav-item {{ 'active' if 'admin_messages' in request.endpoint or 'admin_message' in request.endpoint else '' }}">
                     <i class="fas fa-envelope"></i>
                     <span>Messages</span>

@@ -1,0 +1,108 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Add Post' if not post else 'Edit Post' }} - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ 'Write New Post' if not post else 'Edit Post' }}</h1>
+        <p class="page-subtitle">{{ 'Create a new blog article' if not post else 'Update your article' }}</p>
+    </div>
+    <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Back to Posts
+    </a>
+</div>
+
+<div class="form-card">
+    <form method="POST" id="postForm">
+        <div class="form-grid">
+            <!-- Left Column -->
+            <div class="form-column" style="flex: 2;">
+                <div class="form-section">
+                    <h3>Content</h3>
+                    
+                    <div class="form-group">
+                        <label for="title">Title *</label>
+                        <input type="text" id="title" name="title" 
+                               value="{{ post.title if post else '' }}" 
+                               placeholder="Enter a compelling title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="excerpt">Excerpt</label>
+                        <textarea id="excerpt" name="excerpt" rows="2" 
+                                  placeholder="Brief summary of the article (shown in listings)">{{ post.excerpt if post else '' }}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content">Content *</label>
+                        <textarea id="content" name="content" rows="15" required
+                                  placeholder="Write your article content here. You can use HTML tags.">{{ post.content if post else '' }}</textarea>
+                        <small style="color: var(--gray-500);">Supports HTML tags like &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, etc.</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="form-column" style="flex: 1;">
+                <div class="form-section">
+                    <h3>Settings</h3>
+                    
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category">
+                            <option value="general" {{ 'selected' if post and post.category == 'general' else '' }}>General</option>
+                            <option value="news" {{ 'selected' if post and post.category == 'news' else '' }}>News</option>
+                            <option value="tips" {{ 'selected' if post and post.category == 'tips' else '' }}>Tips & Guides</option>
+                            <option value="industry" {{ 'selected' if post and post.category == 'industry' else '' }}>Industry</option>
+                            <option value="products" {{ 'selected' if post and post.category == 'products' else '' }}>Products</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="draft" {{ 'selected' if post and post.status == 'draft' else '' }}>Draft</option>
+                            <option value="published" {{ 'selected' if post and post.status == 'published' else '' }}>Published</option>
+                        </select>
+                    </div>
+                    
+                    {% if post %}
+                    <div class="post-info">
+                        <p><strong>Author:</strong> {{ post.author.username if post.author else 'Unknown' }}</p>
+                        <p><strong>Created:</strong> {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% if post.published_at %}
+                        <p><strong>Published:</strong> {{ post.published_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% endif %}
+                        <p><strong>Views:</strong> {{ post.views }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('admin_blog') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {{ 'Publish Post' if not post else 'Save Changes' }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+.post-info {
+    background: var(--gray-50);
+    padding: 16px;
+    border-radius: var(--radius);
+    margin-top: 16px;
+    font-size: 13px;
+}
+.post-info p {
+    margin-bottom: 8px;
+}
+.post-info p:last-child {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash
-from models import db, Product, Admin, ContactMessage, init_db
+from models import db, Product, Admin, ContactMessage, BlogPost, init_db
 from functools import wraps
+from datetime import datetime
+import slugify
 import os
 import json
 
@@ -76,6 +78,46 @@ def contact_api():
     except Exception as e:
         return jsonify({'success': False, 'message': 'Error saving message'}), 500
 
+# ==================== Blog Routes ====================
+
+@app.route('/blog')
+def blog():
+    """Blog listing page"""
+    category = request.args.get('category', 'all')
+    page = request.args.get('page', 1, type=int)
+    per_page = 6
+    
+    query = BlogPost.query.filter_by(status='published')
+    if category != 'all':
+        query = query.filter_by(category=category)
+    
+    pagination = query.order_by(BlogPost.published_at.desc()).paginate(
+        page=page, per_page=per_page, error_out=False
+    )
+    
+    return render_template('blog.html', 
+                         posts=pagination.items,
+                         pagination=pagination,
+                         current_category=category)
+
+@app.route('/blog/<slug>')
+def blog_detail(slug):
+    """Blog detail page"""
+    post = BlogPost.query.filter_by(slug=slug, status='published').first_or_404()
+    
+    # Increment view count
+    post.views += 1
+    db.session.commit()
+    
+    # Get related posts
+    related_posts = BlogPost.query.filter(
+        BlogPost.category == post.category,
+        BlogPost.id != post.id,
+        BlogPost.status == 'published'
+    ).order_by(BlogPost.published_at.desc()).limit(3).all()
+    
+    return render_template('blog_detail.html', post=post, related_posts=related_posts)
+
 # ==================== Admin Authentication ====================
 
 def login_required(f):
@@ -122,15 +164,21 @@ def admin_dashboard():
     messages_count = ContactMessage.query.count()
     new_messages = ContactMessage.query.filter_by(status='new').count()
     featured_products = Product.query.filter_by(featured=True).count()
+    blog_count = BlogPost.query.count()
+    published_posts = BlogPost.query.filter_by(status='published').count()
     
     recent_messages = ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(5).all()
+    recent_posts = BlogPost.query.order_by(BlogPost.created_at.desc()).limit(3).all()
     
     return render_template('admin/dashboard.html',
                          products_count=products_count,
                          messages_count=messages_count,
                          new_messages=new_messages,
                          featured_products=featured_products,
-                         recent_messages=recent_messages)
+                         blog_count=blog_count,
+                         published_posts=published_posts,
+                         recent_messages=recent_messages,
+                         recent_posts=recent_posts)
 
 # ==================== Product Management ====================
 
@@ -284,6 +332,98 @@ def admin_message_delete(message_id):
     db.session.commit()
     flash('Message deleted successfully!', 'success')
     return redirect(url_for('admin_messages'))
+
+# ==================== Blog Management ====================
+
+@app.route('/admin/blog')
+@login_required
+def admin_blog():
+    """Admin blog posts list"""
+    status = request.args.get('status', 'all')
+    if status == 'all':
+        posts = BlogPost.query.order_by(BlogPost.created_at.desc()).all()
+    else:
+        posts = BlogPost.query.filter_by(status=status).order_by(BlogPost.created_at.desc()).all()
+    
+    return render_template('admin/blog.html', posts=posts, current_status=status)
+
+@app.route('/admin/blog/add', methods=['GET', 'POST'])
+@login_required
+def admin_blog_add():
+    """Add new blog post"""
+    if request.method == 'POST':
+        title = request.form.get('title')
+        slug = slugify.slugify(title)
+        status = request.form.get('status', 'draft')
+        published_at = datetime.now() if status == 'published' else None
+        
+        post = BlogPost(
+            title=title,
+            slug=slug,
+            content=request.form.get('content'),
+            excerpt=request.form.get('excerpt'),
+            category=request.form.get('category', 'general'),
+            status=status,
+            author_id=session.get('admin_id'),
+            published_at=published_at
+        )
+        
+        db.session.add(post)
+        db.session.commit()
+        flash('Blog post created successfully!', 'success')
+        return redirect(url_for('admin_blog'))
+    
+    return render_template('admin/blog_form.html', post=None)
+
+@app.route('/admin/blog/edit/<int:post_id>', methods=['GET', 'POST'])
+@login_required
+def admin_blog_edit(post_id):
+    """Edit blog post"""
+    post = BlogPost.query.get_or_404(post_id)
+    
+    if request.method == 'POST':
+        post.title = request.form.get('title')
+        post.slug = slugify.slugify(post.title)
+        post.content = request.form.get('content')
+        post.excerpt = request.form.get('excerpt')
+        post.category = request.form.get('category', 'general')
+        
+        new_status = request.form.get('status', 'draft')
+        if new_status == 'published' and post.status != 'published':
+            post.published_at = datetime.now()
+        post.status = new_status
+        
+        db.session.commit()
+        flash('Blog post updated successfully!', 'success')
+        return redirect(url_for('admin_blog'))
+    
+    return render_template('admin/blog_form.html', post=post)
+
+@app.route('/admin/blog/delete/<int:post_id>', methods=['POST'])
+@login_required
+def admin_blog_delete(post_id):
+    """Delete blog post"""
+    post = BlogPost.query.get_or_404(post_id)
+    db.session.delete(post)
+    db.session.commit()
+    flash('Blog post deleted successfully!', 'success')
+    return redirect(url_for('admin_blog'))
+
+@app.route('/admin/blog/toggle-status/<int:post_id>', methods=['POST'])
+@login_required
+def admin_blog_toggle_status(post_id):
+    """Toggle blog post publish status"""
+    post = BlogPost.query.get_or_404(post_id)
+    
+    if post.status == 'published':
+        post.status = 'draft'
+        post.published_at = None
+    else:
+        post.status = 'published'
+        post.published_at = datetime.now()
+    
+    db.session.commit()
+    return jsonify({'success': True, 'status': post.status})
 
 # ==================== Error Handlers ====================
 
