@@ -2,22 +2,10 @@
 entrypoint = "app.py"
 requires = ["python-3.12"]
 
-# ============================================================
-# 端口配置规则 (CRITICAL)
-# ============================================================
-# 本项目所有端口统一使用 8009 端口
-# - 开发模式端口: 8009
-# - 生产模式端口: 8009
-# - .env PORT 变量: 8009
-# 
-# 禁止使用任何其他端口！
-# 禁止使用系统环境变量 _FAAS_RUNTIME_PORT (9000)！
-# ============================================================
-
 [dev]
 build = ["pip", "install", "-r", "requirements.txt"]
-run = ["sh", "-c", "PORT=8009 python app.py"]
+run = ["python", "app.py"]
 
 [deploy]
 build = ["pip", "install", "-r", "requirements.txt"]
-run = ["sh", "-c", "PORT=8009 python app.py"]
+run = ["python", "app.py"]

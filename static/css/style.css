@@ -676,7 +676,6 @@ section {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 32px;
-    align-items: stretch;
 }
 
 .product-card {
@@ -686,9 +685,6 @@ section {
     box-shadow: var(--shadow);
     transition: var(--transition);
     border: 1px solid var(--gray-100);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
 }
 
 .product-card:hover {
@@ -704,7 +700,6 @@ section {
     justify-content: center;
     position: relative;
     overflow: hidden;
-    flex-shrink: 0;
 }
 
 .product-image::before {
@@ -747,9 +742,6 @@ section {
 
 .product-info {
     padding: 28px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
 }
 
 .product-category-tag {
@@ -782,7 +774,6 @@ section {
     font-size: 14px;
     line-height: 1.6;
     margin-bottom: 20px;
-    flex-grow: 1;
 }
 
 .product-footer {
@@ -791,7 +782,6 @@ section {
     align-items: center;
     padding-top: 20px;
     border-top: 1px solid var(--gray-100);
-    margin-top: auto;
 }
 
 .product-price {

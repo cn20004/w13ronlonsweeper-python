@@ -5,14 +5,10 @@ from datetime import datetime
 import slugify
 import os
 import json
-from dotenv import load_dotenv
-
-# 加载环境变量 - override=True 强制覆盖系统环境变量，确保使用 .env 中的端口配置
-load_dotenv(override=True)
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'ronlon-secret-key-change-in-production')
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///industrial_cleaning.db')
+app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///industrial_cleaning.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Session configuration for better compatibility
@@ -473,16 +469,4 @@ def server_error(e):
 if __name__ == '__main__':
     with app.app_context():
         init_db(app)
-    # 端口固定为 8009，所有环境统一使用此端口
-    # load_dotenv(override=True) 已加载 .env 中的 PORT=8009
-    port = int(os.environ.get('PORT', 8009))
-    # 二次确认：如果端口不是 8009，强制使用 8009
-    if port != 8009:
-        print(f"⚠️ 警告：检测到端口 {port}，强制修正为 8009")
-        port = 8009
-    print(f"\n{'='*50}")
-    print(f"RONLON 服务启动")
-    print(f"端口: {port}")
-    print(f"访问地址: http://localhost:{port}")
-    print(f"{'='*50}\n")
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

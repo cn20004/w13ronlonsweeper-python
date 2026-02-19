@@ -56,27 +56,12 @@ pip install -r requirements.txt
 
 ## Running the Application
 
-### 推荐启动方式
-
+### Development
 ```bash
-# 方式1: 直接运行 Python
 python app.py
-
-# 方式2: 使用启动脚本
-./start.sh
 ```
 
-The application will start on `http://localhost:8009`
-
-### ⚠️ 端口冲突解决
-
-如果遇到 "Address already in use" 错误：
-
-1. 确保使用正确端口 8009
-2. 检查是否有其他程序占用端口
-3. 查看 [PROJECT_RULES.md](./PROJECT_RULES.md) 了解端口规则
-
-**注意**: 系统端口 9000 已被沙箱系统服务占用，本项目使用 8009 端口。
+The application will start on `http://localhost:5000`
 
 ### Using Coze CLI
 ```bash
@@ -140,23 +125,18 @@ Place product images in `static/images/` directory. Refer to `static/images/READ
 
 ### Environment Variables
 
-You can customize the following in `.env` file:
+You can customize the following in `app.py`:
 
-- `PORT`: Server port (default: 8009, **MUST be 8009**)
 - `SECRET_KEY`: Flask secret key for session management
-- `DATABASE_URL`: Database connection string
+- `SQLALCHEMY_DATABASE_URI`: Database connection string
 
 ### Port Configuration
 
-⚠️ **CRITICAL**: 本项目**所有环境统一使用 8009 端口**，禁止使用其他端口！
+The application runs on port 5000 by default. To change the port, modify the last line of `app.py`:
 
 ```python
-# app.py - 固定端口配置
-port = int(os.environ.get('PORT', 8009))
-app.run(host='0.0.0.0', port=port, debug=True)
+app.run(host='0.0.0.0', port=5000, debug=True)
 ```
-
-详细规则请查看 [PROJECT_RULES.md](./PROJECT_RULES.md)
 
 ## Deployment
 
