@@ -1,0 +1,14 @@
+# Cloudflare API 配置
+# 用于管理 ronlonsweeper.com 域名
+
+API_TOKEN=oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU
+ACCOUNT_ID=1d0ffcf050ee5df3adcc3c3c9c2e4554
+ZONE_ID=b703badd5e7b8802de8be179328cb56a
+DOMAIN=ronlonsweeper.com
+
+# 常用API命令:
+# 清除缓存:
+# curl -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/purge_cache" \
+#   -H "Authorization: Bearer $API_TOKEN" \
+#   -H "Content-Type: application/json" \
+#   --data '{"purge_everything": true}'
