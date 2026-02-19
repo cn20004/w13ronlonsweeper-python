@@ -14,6 +14,58 @@
 | **SSH服务器进程名称** | `w13-ronlonsweeper` |
 | **开发端口** | 5000 (本地) / 8009 (生产) |
 | **数据库** | SQLite (`industrial_cleaning.db`) |
+| **域名** | `ronlonsweeper.com` |
+
+---
+
+## Cloudflare 配置
+
+### 域名信息
+| 配置项 | 值 |
+|--------|-----|
+| **域名** | `ronlonsweeper.com` |
+| **托管平台** | Cloudflare |
+
+### API认证信息
+| 配置项 | 值 |
+|--------|-----|
+| **API Token** | `oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU` |
+| **Account ID** | `1d0ffcf050ee5df3adcc3c3c9c2e4554` |
+
+### Cloudflare API 使用
+
+**Base URL**: `https://api.cloudflare.com/client/v4`
+
+**请求头**:
+```
+Authorization: Bearer oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU
+Content-Type: application/json
+```
+
+**常用API端点**:
+```bash
+# 获取Zone列表
+GET /zones?name=ronlonsweeper.com
+
+# 获取DNS记录
+GET /zones/{zone_id}/dns_records
+
+# 添加DNS记录
+POST /zones/{zone_id}/dns_records
+
+# 更新DNS记录
+PUT /zones/{zone_id}/dns_records/{record_id}
+
+# 删除DNS记录
+DELETE /zones/{zone_id}/dns_records/{record_id}
+```
+
+**示例 - 获取Zone ID**:
+```bash
+curl -X GET "https://api.cloudflare.com/client/v4/zones?name=ronlonsweeper.com" \
+  -H "Authorization: Bearer oBndPGnDkbCpSRRODNrtlVIfJUZXhSQacE4-enbU" \
+  -H "Content-Type: application/json"
+```
 
 ---
 
