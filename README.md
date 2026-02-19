@@ -61,7 +61,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-The application will start on `http://localhost:5000`
+The application will start on `http://localhost:8009`
 
 ### Using Coze CLI
 ```bash
@@ -125,18 +125,23 @@ Place product images in `static/images/` directory. Refer to `static/images/READ
 
 ### Environment Variables
 
-You can customize the following in `app.py`:
+You can customize the following in `.env` file:
 
+- `PORT`: Server port (default: 8009, **MUST be 8009**)
 - `SECRET_KEY`: Flask secret key for session management
-- `SQLALCHEMY_DATABASE_URI`: Database connection string
+- `DATABASE_URL`: Database connection string
 
 ### Port Configuration
 
-The application runs on port 5000 by default. To change the port, modify the last line of `app.py`:
+⚠️ **CRITICAL**: 本项目**所有环境统一使用 8009 端口**，禁止使用其他端口！
 
 ```python
-app.run(host='0.0.0.0', port=5000, debug=True)
+# app.py - 固定端口配置
+port = int(os.environ.get('PORT', 8009))
+app.run(host='0.0.0.0', port=port, debug=True)
 ```
+
+详细规则请查看 [PROJECT_RULES.md](./PROJECT_RULES.md)
 
 ## Deployment
 

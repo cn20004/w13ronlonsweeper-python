@@ -5,10 +5,14 @@ from datetime import datetime
 import slugify
 import os
 import json
+from dotenv import load_dotenv
+
+# 加载环境变量
+load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///industrial_cleaning.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'ronlon-secret-key-change-in-production')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///industrial_cleaning.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Session configuration for better compatibility
@@ -469,4 +473,6 @@ def server_error(e):
 if __name__ == '__main__':
     with app.app_context():
         init_db(app)
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # 端口固定为 8009，所有环境统一使用此端口
+    port = int(os.environ.get('PORT', 8009))
+    app.run(host='0.0.0.0', port=port, debug=True)
