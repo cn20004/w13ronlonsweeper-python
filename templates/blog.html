@@ -46,8 +46,18 @@
         <div class="blog-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px;">
             {% for post in posts %}
             <article class="blog-card" style="background: white; border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow); transition: var(--transition);">
-                <div class="blog-image" style="height: 200px; background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-50) 100%); display: flex; align-items: center; justify-content: center;">
-                    <i class="fas fa-newspaper" style="font-size: 60px; color: var(--gray-300);"></i>
+                <div class="blog-image" style="height: 200px; overflow: hidden;">
+                    {% if post.featured_image %}
+                    <img src="{{ post.featured_image }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% elif post.category == 'news' %}
+                    <img src="/static/images/products/industrial-ride-on-floor-scrubber.webp" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% elif post.category == 'tips' %}
+                    <img src="/static/images/products/auto-floor-scrubber-s-a450b.webp" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% elif post.category == 'industry' %}
+                    <img src="/static/images/products/industrial-floor-sweeper-s-w600.webp" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <img src="/static/images/products/ride-on-floor-scrubber-machine-price.webp" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% endif %}
                 </div>
                 <div class="blog-content" style="padding: 24px;">
                     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">

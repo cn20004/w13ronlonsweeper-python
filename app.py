@@ -390,6 +390,7 @@ def admin_blog_add():
             content=request.form.get('content'),
             excerpt=request.form.get('excerpt'),
             category=request.form.get('category', 'general'),
+            featured_image=request.form.get('featured_image'),
             status=status,
             author_id=session.get('admin_id'),
             published_at=published_at
@@ -414,6 +415,7 @@ def admin_blog_edit(post_id):
         post.content = request.form.get('content')
         post.excerpt = request.form.get('excerpt')
         post.category = request.form.get('category', 'general')
+        post.featured_image = request.form.get('featured_image')
         
         new_status = request.form.get('status', 'draft')
         if new_status == 'published' and post.status != 'published':

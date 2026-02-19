@@ -29,6 +29,14 @@
                     </div>
                     
                     <div class="form-group">
+                        <label for="featured_image">封面图片URL</label>
+                        <input type="text" id="featured_image" name="featured_image" 
+                               value="{{ post.featured_image if post else '' }}" 
+                               placeholder="例如：/static/images/blog/article-1.jpg">
+                        <small style="color: var(--gray-500);">留空将使用默认分类图片</small>
+                    </div>
+                    
+                    <div class="form-group">
                         <label for="excerpt">摘要</label>
                         <textarea id="excerpt" name="excerpt" rows="2" 
                                   placeholder="文章的简短摘要（在列表中显示）">{{ post.excerpt if post else '' }}</textarea>
