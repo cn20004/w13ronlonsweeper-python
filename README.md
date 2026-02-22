@@ -1,56 +1,79 @@
-# Industrial Cleaning Website
+# RONLON - Industrial Floor Cleaning Equipment
 
 A professional foreign trade independent website for industrial floor cleaning equipment (floor scrubbers and sweepers), built with Python Flask and SQLite.
 
+## Website Screenshots
+
+### Homepage
+![Homepage](assets/image.png)
+
+---
+
 ## Features
 
-- **Product Catalog**: Browse industrial floor scrubbers and sweepers
-- **Product Details**: View detailed product specifications and features
-- **Responsive Design**: Mobile-friendly interface
-- **Contact Form**: Easy way for customers to get in touch
+- **Product Catalog**: Browse industrial floor scrubbers and sweepers with pagination
+- **Product Details**: View detailed product specifications, features, and related products
+- **Responsive Design**: Mobile-friendly interface with modern UI
+- **Contact Form**: Easy way for customers to submit inquiries
+- **Admin Panel**: Complete backend management system
+  - Product Management (Add/Edit/Delete)
+  - Blog Management
+  - Message Management
+  - Admin User Management
+- **Blog System**: News and tips articles
 - **Search & Filter**: Filter products by category
-- **Modern UI**: Clean, professional design with intuitive navigation
+- **SEO Friendly**: Clean URLs and meta tags
 
 ## Tech Stack
 
-- **Backend**: Python Flask
-- **Database**: SQLite
+- **Backend**: Python Flask 3.0
+- **Database**: SQLite (Flask-SQLAlchemy)
 - **Frontend**: HTML5, CSS3, JavaScript
-- **Icons**: Font Awesome 6
+- **Icons**: Font Awesome 6.4.0
+- **Deployment**: Gunicorn + Nginx
+- **SSL**: Let's Encrypt
 
 ## Project Structure
 
 ```
 .
 ├── app.py                 # Main Flask application
-├── models.py              # Database models and initialization
+├── models.py              # Database models
+├── init_db.py             # Database initialization script
 ├── requirements.txt       # Python dependencies
-├── .coze                  # Coze configuration file
-├── .gitignore            # Git ignore file
-├── README.md             # Project documentation
-├── templates/            # HTML templates
-│   ├── base.html        # Base template
-│   ├── index.html       # Home page
-│   ├── products.html    # Products listing page
+├── gunicorn.conf.py       # Gunicorn configuration
+├── templates/             # HTML templates
+│   ├── base.html         # Base template
+│   ├── index.html        # Home page
+│   ├── products.html     # Products listing page
 │   ├── product_detail.html  # Product detail page
-│   ├── about.html       # About page
-│   ├── contact.html     # Contact page
-│   ├── 404.html         # 404 error page
-│   └── 500.html         # 500 error page
-└── static/              # Static assets
+│   ├── about.html        # About page
+│   ├── contact.html      # Contact page
+│   ├── blog.html         # Blog listing page
+│   ├── blog_detail.html  # Blog detail page
+│   └── admin/            # Admin panel templates
+└── static/               # Static assets
     ├── css/
-    │   └── style.css    # Main stylesheet
+    │   ├── style.css     # Main stylesheet
+    │   └── admin.css     # Admin panel stylesheet
     ├── js/
-    │   └── main.js      # Main JavaScript file
-    └── images/          # Product images
-        └── README.md    # Image guidelines
+    │   ├── main.js       # Main JavaScript file
+    │   └── admin.js      # Admin panel JavaScript
+    └── images/           # Product images and hero image
 ```
 
 ## Installation
 
 1. Install Python 3.12 or higher
-2. Install dependencies:
+2. Clone the repository:
 ```bash
+git clone https://gitee.com/cn20004/w13ronlonsweeper-python.git
+cd w13ronlonsweeper-python
+```
+3. Create virtual environment and install dependencies:
+```bash
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
 pip install -r requirements.txt
 ```
 
@@ -63,99 +86,85 @@ python app.py
 
 The application will start on `http://localhost:5000`
 
-### Using Coze CLI
+### Production (with Gunicorn)
 ```bash
-coze dev
+gunicorn -c gunicorn.conf.py app:app
 ```
 
 ## Database Initialization
 
-The database is automatically initialized with sample products when you first run the application. The `init_db()` function in `models.py` creates the SQLite database and populates it with:
+Run the initialization script to create database and import products:
 
-- 3 Floor Scrubbers
-- 3 Floor Sweepers
-
-## Customization
-
-### Adding Products
-
-Edit the `init_db()` function in `models.py` to add new products:
-
-```python
-new_product = Product(
-    name='Product Name',
-    slug='product-slug',
-    category='floor-scrubber',  # or 'floor-sweeper'
-    description='Product description',
-    features='["Feature 1", "Feature 2", "Feature 3"]',
-    specifications='{"key1": "value1", "key2": "value2"}',
-    image='/images/product-image.jpg',
-    price=9999.00,
-    featured=True
-)
-db.session.add(new_product)
-db.session.commit()
+```bash
+python init_db.py
 ```
 
-### Modifying Styles
+This will:
+- Create database tables
+- Create default admin user (admin / admin123)
+- Import products from scraped_products.json
+- Create sample blog posts
 
-Edit `static/css/style.css` to customize the appearance. The CSS uses CSS custom properties (variables) for easy theming.
+## Admin Panel
 
-### Adding Images
+Access the admin panel at `/admin/login`
 
-Place product images in `static/images/` directory. Refer to `static/images/README.md` for image guidelines.
+Default credentials:
+- **Username**: admin
+- **Password**: admin123
 
-## Features in Detail
+### Admin Features
+- Dashboard with statistics
+- Product management (CRUD operations)
+- Blog post management
+- Contact message management
+- Admin user management
 
-### Product Categories
+## Deployment
 
-- **Floor Scrubbers**: Professional machines for deep cleaning and polishing
-- **Floor Sweepers**: Powerful sweepers for debris removal and dust control
+### Server Requirements
+- Ubuntu 24.04 LTS
+- Python 3.12+
+- Nginx
+- SSL Certificate (Let's Encrypt)
 
-### Pages
+### Nginx Configuration
+The application uses Nginx as reverse proxy:
+- HTTP (80) → Redirects to HTTPS
+- HTTPS (443) → Proxies to Gunicorn (8009)
+- Gunicorn runs on 127.0.0.1:8009
 
-1. **Home**: Hero section, features, product categories, featured products
-2. **Products**: Filterable product listing with search functionality
-3. **Product Detail**: Detailed product information with specifications
-4. **About**: Company information, mission, values, and statistics
-5. **Contact**: Contact form and company contact information
-6. **Error Pages**: Custom 404 and 500 error pages
+### Service Management
+```bash
+# Start/Stop/Restart service
+sudo systemctl start w13-ronlonsweeper
+sudo systemctl stop w13-ronlonsweeper
+sudo systemctl restart w13-ronlonsweeper
+
+# Check status
+sudo systemctl status w13-ronlonsweeper
+```
 
 ## Configuration
 
 ### Environment Variables
-
-You can customize the following in `app.py`:
-
 - `SECRET_KEY`: Flask secret key for session management
-- `SQLALCHEMY_DATABASE_URI`: Database connection string
 
-### Port Configuration
+### Cloudflare
+- API configuration stored in `.cloudflare` file
+- Used for cache purging and DNS management
 
-The application runs on port 5000 by default. To change the port, modify the last line of `app.py`:
+## Live Website
 
-```python
-app.run(host='0.0.0.0', port=5000, debug=True)
-```
-
-## Deployment
-
-### Production Checklist
-
-1. Change `SECRET_KEY` in `app.py` to a strong, random value
-2. Set `debug=False` in `app.run()`
-3. Use a production-grade database (PostgreSQL, MySQL) instead of SQLite
-4. Configure a production WSGI server (Gunicorn, uWSGI)
-5. Enable HTTPS
-6. Set up proper logging
-7. Configure CDN for static assets
+- **URL**: https://www.ronlonsweeper.com
+- **Admin**: https://www.ronlonsweeper.com/admin/login
 
 ## Support
 
-For technical support or inquiries, please contact:
-- Email: info@industrialcleaning.com
-- Phone: +1 (555) 123-4567
+For technical support or inquiries:
+- **Email**: sales@ronlon.com
+- **Phone**: +86 180 6663 3292
 
 ## License
 
-Copyright © 2024 CleanPro Industrial Cleaning. All rights reserved.
+Copyright © 2024 RONLON Industrial Cleaning Equipment. All rights reserved.
